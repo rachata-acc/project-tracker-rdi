@@ -190,6 +190,7 @@ ul.feat{margin:8px 0 0;padding-left:20px}ul.feat li{margin:4px 0}
 }
 @media(min-width:641px){.tl .row.mh2{display:none}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+@media(max-width:800px){.itb thead{display:none}.itb tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding-block:12px;border-bottom:1px solid var(--line)}.itb tr>*,.itb tfoot tr>*{border:0;padding:0;grid-column:span 2;text-align:left}.itb tr>:first-child{grid-column:1/-1;font-weight:700;white-space:normal}.itb td[data-l]::before{content:attr(data-l);display:block;color:var(--mute);font-size:13px;font-weight:400}.itb .tt{grid-column:span 4}.itb tfoot tr{border-top:2px solid var(--ink);border-bottom:0}}@media(max-width:360px){.itb td{font-size:12px}.itb tfoot td{font-size:12px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1042,7 +1043,7 @@ function home(p) {
 function instTable(p) { // same layout as the budget annex of the contract
   const b = RT.budget(p), rows = b.cats.filter(c => c.key !== 'equip' || b.equipAllowed || c.plan);
   const m2 = v => (+v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const tr = (name, v, tag) => `<tr><${tag} scope="row">${name}</${tag}>${b.insts.map(x => `<td>${m2(v * x.pct / 100)}</td>`).join('')}<td>${m2(v)}</td><td>${m2(b.planSum ? v / b.planSum * 100 : 0)}</td></tr>`;
+  const tr = (name, v, tag) => `<tr><${tag} scope="row">${name}</${tag}>${b.insts.map(x => `<td data-l="${t('instN', { n: x.n })} (${x.pct}%)">${m2(v * x.pct / 100)}</td>`).join('')}<td class="tt" data-l="${t('tblTot')}">${m2(v)}</td><td data-l="%">${m2(b.planSum ? v / b.planSum * 100 : 0)}</td></tr>`;
   return `<div class="card" style="margin-top:12px"><h3>${t('tblTitle')}</h3><div class="scroll"><table class="itb"><thead><tr><th></th>${b.insts.map(x => `<th>${t('instN', { n: x.n })}<br>(${x.pct}%)</th>`).join('')}<th>${t('tblTot')}</th><th>%</th></tr></thead>
     <tbody>${rows.map(c => tr(h(c.cat.no + '. ' + L(c.cat)), c.plan, 'td')).join('')}</tbody><tfoot>${tr(t('tblSum'), b.planSum, 'th')}</tfoot></table></div><p class="small muted" style="margin:10px 0 0">${t('tblNote')}</p></div>`;
 }
