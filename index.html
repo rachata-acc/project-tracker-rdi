@@ -109,6 +109,7 @@ section{margin-top:28px}
 .today{display:grid;grid-template-columns:104px 40px minmax(0,1fr);align-items:center;margin:2px 0 6px}
 .today .rail{display:flex;justify-content:center}.today .rail i{width:14px;height:14px;background:var(--r);transform:rotate(45deg)}
 .today b{color:var(--r);text-align:right;padding-right:4px;font-size:14px}.today hr{border:0;border-top:2px dashed var(--r);margin:0}
+.qlate{margin:8px 0 0;color:var(--cr);font-weight:600}
 /* cover: 12-month calendar by quarter */
 .cv{background:var(--navy);color:#fff;border-radius:16px;border-bottom:8px solid var(--o);padding:clamp(20px,4vw,40px);display:grid;gap:20px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:end}
 .cv h2{font-size:clamp(28px,4.6vw,48px);margin:6px 0 14px}.cv p{margin:0}
@@ -142,7 +143,8 @@ section{margin-top:28px}
 .ln{display:grid;grid-template-columns:minmax(0,1fr) 7.5em;gap:8px;align-items:center;font-size:14px}
 .ln span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .hb{height:14px;border-radius:4px;background:var(--soft);position:relative}.hb i{position:absolute;inset:0 auto 0 0;border-radius:4px}
-.hb.p i{background:var(--plan)}.hb.a i{background:var(--act)}.hb.a i.over{background:var(--r)}.hb.r i{background:var(--recv)}
+.hb.p i{background:var(--plan)}.hb.a i{background:var(--act)}.hb.a i.over{background:var(--r)}.hb.r i{background:var(--recv)}.hb.r i.over{background:var(--r)}
+.itb td,.itb th{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.itb tr>:first-child{text-align:left}.itb tfoot th,.itb tfoot td{font-weight:700;color:var(--ink);border-top:2px solid var(--ink);border-bottom:0;font-size:inherit}
 details summary{cursor:pointer;padding:6px 0;font-size:14px;color:var(--mute)}
 /* forms & lists */
 .form{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
@@ -516,34 +518,47 @@ var RT = (function () {
     return { plan: Math.round(plan / acts.length * 100), actual: Math.round(act / acts.length * 100) };
   }
 
+  /* Spending rules (budget annex of the grant contract):
+     - an instalment may not exceed budget x its %
+     - total spending may not exceed the money received so far
+     - a category may use its share of the money received; "use" and "mat" may also take in
+       up to AVG_PCT % of their own budget from the other category */
+  var AVG_CATS = ['use', 'mat'], AVG_PCT = 20;
   function budget(p) {
     var items = p.budgetPlan.items, exp = p.expenses, inst = p.installments;
     var planSum = items.reduce(function (s, r) { return s + (+r.amount || 0); }, 0);
     var total = +p.budget || planSum;
+    var insts = installments(p).map(function (t) {
+      var r = inst[t.n - 1] || {}, cap = total * t.pct / 100, got = r.receivedAt ? (+r.amount || cap) : 0;
+      return { n: t.n, pct: t.pct, cap: cap, got: got, over: got > cap + 0.5 };
+    });
+    var received = insts.reduce(function (s, x) { return s + x.got; }, 0), share = total ? Math.min(1, received / total) : 0;
     var cats = CATS.map(function (c) {
+      var avg = AVG_CATS.indexOf(c.key) >= 0;
       var its = items.filter(function (r) { return r.cat === c.key; }).map(function (r) {
         var used = exp.filter(function (e) { return e.itemId === r.id; }).reduce(function (s, e) { return s + (+e.amount || 0); }, 0);
-        return { id: r.id, name: r.name, sub: r.sub, plan: +r.amount || 0, used: used, over: used > (+r.amount || 0) };
+        return { id: r.id, name: r.name, sub: r.sub, plan: +r.amount || 0, used: used, over: !avg && used > (+r.amount || 0) + 0.5 };
       });
       var plan = its.reduce(function (s, r) { return s + r.plan; }, 0);
       var used = exp.filter(function (e) { return e.cat === c.key; }).reduce(function (s, e) { return s + (+e.amount || 0); }, 0);
-      return { key: c.key, cat: c, items: its, plan: plan, used: used, over: used > plan };
+      var alloc = plan * share, limit = alloc + (avg && received ? plan * AVG_PCT / 100 : 0);
+      return { key: c.key, cat: c, items: its, plan: plan, used: used, alloc: alloc, limit: limit, avg: avg,
+        over: used > limit + 0.5, shifted: used > alloc + 0.5 && used <= limit + 0.5 };
     });
     var spent = exp.reduce(function (s, e) { return s + (+e.amount || 0); }, 0);
-    var received = installments(p).reduce(function (s, t) { var r = inst[t.n - 1] || {}; return s + (r.receivedAt ? (+r.amount || total * t.pct / 100) : 0); }, 0);
     var equip = cats.filter(function (c) { return c.key === 'equip'; })[0].plan;
-    return { total: total, planSum: planSum, spent: spent, received: received, cats: cats,
+    return { total: total, planSum: planSum, spent: spent, received: received, insts: insts, left: received - spent, overSpent: spent > received + 0.5, cats: cats,
       overCats: cats.filter(function (c) { return c.over; }), equipPct: total ? equip / total * 100 : 0, equipPlan: equip, equipAllowed: equipAllowed(p) };
   }
 
   var MSG = {
     th: { late: 'เลยกำหนด {n} วัน: {l}', soon: 'อีก {n} วัน: {l}', behind: 'งานช้ากว่าแผน (แผน {p}% ทำได้ {a}%)',
-      over: 'ใช้งบหมวด{c} เกินแผน {m} {u}', equip: 'ค่าครุภัณฑ์ {p}% เกินเพดาน 20% ของงบโครงการ', noEquip: '{s} ไม่อนุญาตให้ตั้งงบค่าครุภัณฑ์ กรุณาย้ายรายการไปหมวดอื่น', outLate: 'Output เลยวันเป้าหมาย: {t}' },
+      over: 'เบิกจ่ายหมวด{c} เกินวงเงินที่เบิกได้ {m} {u}', spent: 'เบิกจ่ายรวมเกินเงินที่ได้รับ {m} {u}', recv: 'งวดที่ {n} บันทึกรับเงินเกินยอดตั้งเบิก {m} {u}', equip: 'ค่าครุภัณฑ์ {p}% เกินเพดาน 20% ของงบโครงการ', noEquip: '{s} ไม่อนุญาตให้ตั้งงบค่าครุภัณฑ์ กรุณาย้ายรายการไปหมวดอื่น', outLate: 'Output เลยวันเป้าหมาย: {t}' },
     en: { late: '{n} days overdue: {l}', soon: 'Due in {n} days: {l}', behind: 'Behind plan (plan {p}%, actual {a}%)',
-      over: '{c} over plan by {m} {u}', equip: 'Equipment is {p}% of budget, above the 20% ceiling', noEquip: '{s} does not allow an equipment budget; move those items to another category', outLate: 'Output past its target date: {t}' }
+      over: '{c} is over its spending limit by {m} {u}', spent: 'Spending is {m} {u} more than the money received', recv: 'Instalment {n} is recorded {m} {u} above its limit', equip: 'Equipment is {p}% of budget, above the 20% ceiling', noEquip: '{s} does not allow an equipment budget; move those items to another category', outLate: 'Output past its target date: {t}' }
   };
   /* Overall status on `today`.
-     level 2 (red): a researcher deadline passed without being done, or a budget category is over plan
+     level 2 (red): a researcher deadline passed without being done, or spending is over a category limit or the money received
      level 1 (yellow): due within 14 days, >10 points behind plan, equipment >20%, or an output past its target
      level 0 (green): on track; level -1: project closed */
   function status(p, today, grace, lang) {
@@ -552,16 +567,18 @@ var RT = (function () {
     deadlines(p, grace, lang).forEach(function (d) {
       if (d.who === 'inst' || d.done) return;
       var left = diff(today, d.to);
+      if (!next) /* earliest unfinished step, overdue ones included */ next = { key: d.key, label: d.label, from: d.from, to: d.to, left: left };
       if (left < 0) { level = 2; issues.push({ lv: 2, key: d.key, t: fill(M.late, { n: -left, l: d.label }) }); }
       else {
-        if (!next) next = { key: d.key, label: d.label, from: d.from, to: d.to, left: left };
         if (left <= 14) { level = Math.max(level, 1); issues.push({ lv: 1, key: d.key, t: fill(M.soon, { n: left, l: d.label }) }); }
       }
     });
     var pr = progress(p, today);
     if (pr.plan !== null && pr.actual < pr.plan - 10) { level = Math.max(level, 1); issues.push({ lv: 1, t: fill(M.behind, { p: pr.plan, a: pr.actual }) }); }
     var b = budget(p);
-    b.overCats.forEach(function (c) { level = 2; issues.push({ lv: 2, t: fill(M.over, { c: L(c.cat, lang), m: money(c.used - c.plan), u: unit(p, lang) }) }); });
+    b.overCats.forEach(function (c) { level = 2; issues.push({ lv: 2, t: fill(M.over, { c: L(c.cat, lang), m: money(c.used - c.limit), u: unit(p, lang) }) }); });
+    if (b.overSpent) { level = 2; issues.push({ lv: 2, t: fill(M.spent, { m: money(b.spent - b.received), u: unit(p, lang) }) }); }
+    b.insts.forEach(function (x) { if (x.over) { level = Math.max(level, 1); issues.push({ lv: 1, t: fill(M.recv, { n: x.n, m: money(x.got - x.cap), u: unit(p, lang) }) }); } });
     if (!b.equipAllowed && b.equipPlan > 0) { level = Math.max(level, 1); issues.push({ lv: 1, t: fill(M.noEquip, { s: L(source(p), lang) }) }); }
     else if (b.equipPct > EQUIP_MAX_PCT) { level = Math.max(level, 1); issues.push({ lv: 1, t: fill(M.equip, { p: Math.round(b.equipPct) }) }); }
     p.outputs.forEach(function (o) {
@@ -628,7 +645,7 @@ const TX = {
   budTitle: ['การเบิกจ่ายงบประมาณ', 'Budget and spending'], outTitle: ['เป้าหมาย Output / Outcome', 'Output / Outcome targets'],
   inst: ['งวดที่ {n} · {p}%', 'Instalment {n} · {p}%'], got: ['ได้รับแล้ว {d}', 'Received {d}'], canClaim: ['ครบเงื่อนไข เบิกได้', 'Conditions met, can claim'], waitCond: ['รอเงื่อนไข', 'Waiting'],
   overview: ['ภาพรวม ({u})', 'Overview ({u})'], totalBudget: ['งบประมาณทั้งหมด', 'Total budget'], received: ['ได้รับเงินแล้ว', 'Received'], actual: ['เบิกจ่ายจริง', 'Actual spending'],
-  planned: ['งบประมาณ (ตามแผน)', 'Budget (plan)'], byCat: ['งบประมาณเทียบเบิกจ่ายจริง รายหมวด', 'Budget vs actual spending by category'], overPlan: ['เกินแผน', 'Over plan'],
+  planned: ['งบประมาณ (ตามแผน)', 'Budget (plan)'], byCat: ['งบประมาณเทียบเบิกจ่ายจริง รายหมวด', 'Budget vs actual spending by category'], overPlan: ['เกินวงเงิน', 'Over limit'], shifted: ['ถัวจ่ายข้ามหมวด', 'Averaged from other category'],
   items: ['ดูรายการในหมวด ({n})', 'Show items ({n})'], noPlan: ['ยังไม่ได้กรอกแผนงบประมาณ', 'No budget plan yet'],
   equipWarn: ['ค่าครุภัณฑ์ {p}% ของงบโครงการ (เพดานไม่เกิน 20%)', 'Equipment is {p}% of the budget (ceiling 20%)'],
   noOut: ['ยังไม่ได้ระบุเป้าหมาย', 'No targets yet'], fillOut: ['ระบุ Output/Outcome', 'Add outputs/outcomes'],
@@ -664,6 +681,9 @@ const TX = {
   s5: ['5. เป้าหมาย Output / Outcome', '5. Output / Outcome targets'],
   s5help: ['ระบุผลผลิตและผลลัพธ์<b>ตามที่ระบุไว้ในข้อเสนอโครงการหรือสัญญา</b> เช่น "บทความตีพิมพ์ในวารสาร TCI กลุ่ม 1 จำนวน 1 เรื่อง" พร้อมวันที่ตั้งเป้า ระบบจะเตือนก่อนถึงวันเป้าหมาย 30 และ 7 วัน', 'List the outputs and outcomes <b>promised in the proposal or contract</b>, e.g. "1 article in a TCI tier-1 journal", with a target date. You will be reminded 30 and 7 days before.'],
   addOut: ['+ เพิ่มเป้าหมาย', '+ Add target'],
+  sumAsk: ['ผลรวมรายการงบประมาณ {a} {u} ไม่เท่ากับงบประมาณที่ได้รับ {b} {u}\nต้องการใช้ยอดใดเป็นงบประมาณโครงการ? ยอดนี้ใช้คำนวณงวดเงิน', 'The budget lines add up to {a} {u}, but the grant is {b} {u}.\nWhich one is the project budget? Instalments are calculated from it.'],
+  sumUse: ['ใช้ผลรวมรายการ {a}', 'Use the line total {a}'], sumKeep: ['ใช้งบที่ได้รับ {b}', 'Use the grant {b}'], notSaved: ['ยังไม่ได้บันทึก', 'Not saved yet'],
+  gotAmt: ['รับจริง {a} {u}', 'Actually received {a} {u}'],
   saveP: ['บันทึกข้อมูลโครงการ', 'Save project'], delP: ['ลบโครงการนี้', 'Delete this project'], dirty: ['มีการแก้ไขที่ยังไม่บันทึก', 'Unsaved changes'],
   needBasic: ['กรุณากรอกชื่อโครงการ วันเริ่ม และวันสิ้นสุด', 'Please enter the title, start date and end date'], badDate: ['รูปแบบวันที่ไม่ถูกต้อง (วว/ดด/ปปปป)', 'Invalid date (dd/mm/yyyy)'],
   actBad: ['กิจกรรม "{a}" เดือนสิ้นสุดอยู่ก่อนเดือนเริ่ม', 'Activity "{a}" ends before it starts'], pSaved: ['บันทึกข้อมูลโครงการแล้ว', 'Project saved'],
@@ -672,13 +692,27 @@ const TX = {
   phStart: ['ลงนามสัญญา', 'Contract'], phClose: ['ปิดโครงการ', 'Closure'], ph6: ['รอบ 6 เดือน', '6-month'],
   instDoes: ['สถาบันฯ ดำเนินการ', 'Institute acts'], doneOn: ['เสร็จแล้ว {d}', 'Done {d}'],
   writeQ: ['เขียนรายงานไตรมาสที่ {q}', 'Write quarter {q} report'], viewQ: ['ดู/แก้ไขรายงาน', 'View / edit report'], workPeriod: ['ผลการดำเนินงาน {a} – {b}', 'Work period {a} – {b}'],
+  qUnsend: ['เปลี่ยนเป็น "ยังไม่ได้รายงาน"', 'Change to "Not reported"'], qUnsendQ: ['เปลี่ยนไตรมาสที่ {q} เป็น "ยังไม่ได้รายงาน"? ข้อความที่กรอกไว้จะยังอยู่', 'Change quarter {q} to "Not reported"? The text already entered is kept.'],
+  qLate: ['ยังไม่ได้รายงานความก้าวหน้าไตรมาสที่ {q} ครบกำหนดเมื่อ {d} กรุณาส่งรายงานโดยเร็ว', 'Quarter {q} progress report has not been submitted. It was due on {d}. Please submit it as soon as possible.'],
+  qNot: ['ยังไม่ได้รายงาน', 'Not reported'],
   undo: ['ยกเลิกเครื่องหมายเสร็จ', 'Undo done'], markDone: ['ทำเครื่องหมายว่าเสร็จแล้ว', 'Mark as done'], doneDate: ['วันที่ดำเนินการ', 'Date done'], today: ['วันนี้', 'Today'],
   qActs: ['ความก้าวหน้าของแต่ละกิจกรรม', 'Progress of each activity'], pct: ['ทำได้ (%)', 'Done (%)'], qSum: ['สรุปผลการดำเนินงานในไตรมาสนี้', 'Summary of work this quarter'],
   qProb: ['ปัญหา/อุปสรรค และสิ่งที่ต้องการให้สถาบันฯ ช่วยเหลือ', 'Problems, and help needed from the Institute'], qNext: ['แผนงานไตรมาสถัดไป', 'Plan for next quarter'],
   qSave: ['บันทึกการแก้ไข', 'Save changes'], qSend: ['ส่งรายงานไตรมาสที่ {q}', 'Submit quarter {q} report'], q2note: ['ไตรมาสที่ 2 ตรงกับรอบ 6 เดือน: ส่งเล่มรายงานตามแบบฟอร์มของสถาบันฯ และคีย์เข้าระบบ {s} ด้วย', 'Quarter 2 is the 6-month report: also send the report on the Institute form and enter it into {s}.'],
   needSum: ['กรุณาสรุปผลการดำเนินงานในไตรมาสนี้', 'Please summarise the work this quarter'], qSent: ['ส่งรายงานไตรมาสที่ {q} แล้ว', 'Quarter {q} report submitted'], undone: ['ยกเลิกแล้ว', 'Undone'], noActsInP: ['ยังไม่มีกิจกรรมในข้อมูลโครงการ', 'No activities in the project details'],
-  recvTitle: ['บันทึกการรับเงินแต่ละงวด', 'Record each instalment received'], recvDate: ['วันที่ได้รับเงิน', 'Date received'], recvAmt: ['จำนวนเงินที่ได้รับ ({u})', 'Amount received ({u})'], saveInst: ['บันทึกงวดที่ {n}', 'Save instalment {n}'], instSaved: ['บันทึกงวดที่ {n} แล้ว', 'Instalment {n} saved'],
-  expTitle: ['บันทึกการเบิกจ่ายจริง', 'Record actual spending'], expHelp: ['บันทึกตามหลักฐานการจ่าย เลือกรายการให้ตรงกับแผนงบประมาณ ระบบจะเทียบกับแผนรายหมวดและรายรายการให้อัตโนมัติ', 'Record each payment from its receipt and pick the matching budget line; it is compared with the plan automatically.'],
+  recvTitle: ['1. บันทึกการรับเงินแต่ละงวด', '1. Record each instalment received'], sumTitle: ['3. ภาพรวมการเงิน', '3. Financial overview'],
+  recvCap: ['ตั้งเบิกได้ไม่เกิน <b>{a}</b> {u}', 'Limit <b>{a}</b> {u}'], recvOver: ['บันทึกไว้เกินยอดตั้งเบิก {a} {u} กรุณาแก้จำนวนเงินแล้วบันทึกใหม่', 'Recorded {a} {u} above the limit. Please correct the amount and save again.'],
+  recvBad: ['งวดที่ {n} ตั้งเบิกได้ไม่เกิน {a} {u}', 'Instalment {n} may not exceed {a} {u}'], recvNoDate: ['กรุณากรอกวันที่ได้รับเงิน', 'Please enter the date received'],
+  leftAll: ['เงินที่ได้รับ {a} · จ่ายแล้ว {b} · คงเหลือ <b>{c}</b> {u}', 'Received {a} · spent {b} · left <b>{c}</b> {u}'],
+  leftCat: ['หมวด{c} เบิกได้อีกไม่เกิน <b>{a}</b> {u}', '{c}: up to <b>{a}</b> {u} more'],
+  avgNote: ['(รวมถัวจ่ายจากหมวดอื่นได้ไม่เกิน 20% ของงบหมวดนี้)', '(including up to 20% of this category\'s budget averaged from the other category)'],
+  noRecv: ['ยังไม่ได้บันทึกรับเงินงวด กรุณาบันทึกข้อ 1 ก่อน จึงจะบันทึกรายจ่ายได้', 'No instalment recorded yet. Complete step 1 before adding payments.'],
+  payBadAll: ['บันทึกไม่ได้: เงินที่ได้รับคงเหลือ {a} {u}', 'Not saved: only {a} {u} of the money received is left'], payBadCat: ['บันทึกไม่ได้: หมวด{c} เบิกได้อีกไม่เกิน {a} {u}', 'Not saved: {c} has only {a} {u} left to spend'],
+  spentOver: ['เบิกจ่ายรวมเกินเงินที่ได้รับ {a} {u} กรุณาตรวจรายการจ่ายหรือยอดรับเงิน', 'Spending is {a} {u} more than the money received. Please check the payments or the amounts received.'],
+  catOver: ['หมวด{c} เบิกจ่ายเกินวงเงินที่เบิกได้ {a} {u} กรุณาตรวจรายการจ่าย', '{c} is {a} {u} over its spending limit. Please check its payments.'],
+  tblTitle: ['งบประมาณแต่ละงวด รายหมวด ({u})', 'Budget by instalment and category ({u})'], tblSum: ['รวมงบประมาณโครงการ', 'Project total'], tblTot: ['รวม', 'Total'],
+  tblNote: ['ค่าใช้สอยและค่าวัสดุถัวเฉลี่ยจ่ายได้ในหมวดเดียวกัน หรือข้ามหมวดไม่เกินร้อยละ 20 ของงบประมาณหมวดที่รับเข้า', 'Operating and material costs may be averaged within a category, or across the two up to 20% of the budget of the receiving category.'], recvDate: ['วันที่ได้รับเงิน', 'Date received'], recvAmt: ['จำนวนเงินที่ได้รับ ({u})', 'Amount received ({u})'], saveInst: ['บันทึกงวดที่ {n}', 'Save instalment {n}'], instSaved: ['บันทึกงวดที่ {n} แล้ว', 'Instalment {n} saved'],
+  expTitle: ['2. บันทึกการเบิกจ่ายจริง', '2. Record actual spending'], expHelp: ['บันทึกตามหลักฐานการจ่าย และเลือกรายการให้ตรงกับแผนงบประมาณ รวมแล้วต้องไม่เกินเงินที่ได้รับ', 'Record each payment from its receipt and pick the matching budget line. The total may not exceed the money received.'],
   payDate: ['วันที่จ่าย', 'Date paid'], budLine: ['รายการตามแผนงบประมาณ', 'Budget line'], detail: ['รายละเอียด', 'Details'], detailPh: ['เช่น ค่าเดินทางลงพื้นที่ครั้งที่ 1', 'e.g. field trip 1 travel'],
   addExp: ['+ บันทึกรายจ่าย', '+ Add payment'], needExp: ['กรุณาเลือกรายการ กรอกรายละเอียดและจำนวนเงิน', 'Please choose a budget line and enter details and amount'], expSaved: ['บันทึกรายจ่ายแล้ว', 'Payment saved'],
   delExp: ['ลบรายการจ่ายนี้?', 'Delete this payment?'], expDeleted: ['ลบรายการแล้ว', 'Payment deleted'], noExp: ['ยังไม่มีรายการเบิกจ่าย', 'No payments yet'], fillPlanFirst: ['กรอกแผนงบประมาณในหน้า "ข้อมูลโครงการ" ก่อน', 'Fill in the budget plan on "Project details" first'],
@@ -729,12 +763,14 @@ function fail(e) {
   toast(m, 1);
 }
 function modal(html) { $('#modal-body').innerHTML = html; $('#modal').classList.add('on'); const f = $('#modal-body button, #modal-body input'); if (f) f.focus(); }
-function closeModal() { $('#modal').classList.remove('on'); }
-function ask(msg, okText) {
+let askEnd = null;
+function closeModal() { $('#modal').classList.remove('on'); if (askEnd) { const r = askEnd; askEnd = null; r(null); } }
+function ask(msg, okText, noText) {
   return new Promise(res => {
-    modal('<h3 style="white-space:pre-line;line-height:1.4">' + h(msg) + '</h3><div class="actions" style="margin-top:16px"><button class="warn" id="ask-ok">' + h(okText || t('confirm')) + '</button><button id="ask-no">' + t('cancel') + '</button></div>');
-    $('#ask-ok').onclick = () => { closeModal(); res(true); };
-    $('#ask-no').onclick = () => { closeModal(); res(false); };
+    askEnd = res;
+    modal('<h3 style="white-space:pre-line;line-height:1.4">' + h(msg) + '</h3><div class="actions" style="margin-top:16px"><button class="' + (noText ? 'pri' : 'warn') + '" id="ask-ok">' + h(okText || t('confirm')) + '</button><button id="ask-no">' + h(noText || t('cancel')) + '</button></div>');
+    $('#ask-ok').onclick = () => { askEnd = null; closeModal(); res(true); };
+    $('#ask-no').onclick = () => { askEnd = null; closeModal(); res(false); };
   });
 }
 const cur = () => S.projects.find(p => p.id === S.cur) || null;
@@ -847,7 +883,14 @@ $('#btn-lang').onclick = () => {
 function route() {
   const x = (location.hash || '#cover').slice(1);
   S.tab = TABS.includes(x) ? x : 'cover';
-  if (S.tab === 'project') S.draft = cur() ? clone(cur()) : (S.draft && !S.draft.id ? S.draft : blank());
+  if (S.tab === 'project') {
+    const c = cur();
+    if (c && S.dirty && S.draft && S.draft.id === c.id) { // unsaved edits stay; take what other pages saved meanwhile
+      const x = clone(c); ['reports', 'done', 'installments', 'expenses'].forEach(k => { S.draft[k] = x[k]; });
+      S.draft.activities.forEach(a => { const y = x.activities.find(v => v.id === a.id); if (y) a.progress = y.progress; });
+    } else if (c) { S.draft = clone(c); S.dirty = false; }
+    else if (!S.draft || S.draft.id) { S.draft = blank(); S.dirty = false; }
+  }
   render();
 }
 window.addEventListener('hashchange', route);
@@ -869,7 +912,7 @@ function render() {
   if (!cur() && S.projects.length && S.tab !== 'project') S.cur = S.projects[0].id;
   header();
   const m = $('#main'), p = cur();
-  m.oninput = m.onchange = m.onclick = null;
+  m.oninput = m.onchange = m.onclick = m.onmousedown = null;
   if (S.tab === 'institute') return institute();
   if (S.tab === 'project') return projectForm();
   if (S.tab === 'cover') return cover(p);
@@ -993,25 +1036,32 @@ function home(p) {
   <section><h2>${t('outTitle')}</h2>${outputsBlock(p)}</section>`;
 }
 
-function budgetBlock(p) {
+function instTable(p) { // same layout as the budget annex of the contract
+  const b = RT.budget(p), rows = b.cats.filter(c => c.key !== 'equip' || b.equipAllowed || c.plan);
+  const m2 = v => (+v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const tr = (name, v, tag) => `<tr><${tag} scope="row">${name}</${tag}>${b.insts.map(x => `<td>${m2(v * x.pct / 100)}</td>`).join('')}<td>${m2(v)}</td><td>${m2(b.planSum ? v / b.planSum * 100 : 0)}</td></tr>`;
+  return `<div class="card" style="margin-top:12px"><h3>${t('tblTitle')}</h3><div class="scroll"><table class="itb"><thead><tr><th></th>${b.insts.map(x => `<th>${t('instN', { n: x.n })}<br>(${x.pct}%)</th>`).join('')}<th>${t('tblTot')}</th><th>%</th></tr></thead>
+    <tbody>${rows.map(c => tr(h(c.cat.no + '. ' + L(c.cat)), c.plan, 'td')).join('')}</tbody><tfoot>${tr(t('tblSum'), b.planSum, 'th')}</tfoot></table></div><p class="small muted" style="margin:10px 0 0">${t('tblNote')}</p></div>`;
+}
+function budgetBlock(p, noCards) {
   const b = RT.budget(p), inst = p.installments;
   const cards = RT.installments(p).map(x => {
     const r = inst[x.n - 1] || {}, amt = b.total * x.pct / 100;
     const s = r.receivedAt ? `<span class="chip g">${t('got', { d: D(r.receivedAt) })}</span>` : p.done[x.after] ? `<span class="chip b">${t('canClaim')}</span>` : `<span class="chip">${t('waitCond')}</span>`;
-    return `<div class="card"><div class="muted small">${t('inst', { n: x.n, p: x.pct })}</div><div class="big" style="font-size:30px">${RT.money(r.receivedAt && r.amount ? r.amount : amt)}</div><div class="small" style="margin:4px 0 8px">${h(L(x))}</div>${s}</div>`;
+    return `<div class="card"><div class="muted small">${t('inst', { n: x.n, p: x.pct })}</div><div class="big" style="font-size:30px">${RT.money(amt)}</div><div class="small" style="margin:4px 0 8px">${h(L(x))}</div>${s}${r.receivedAt && +r.amount && Math.abs(r.amount - amt) > 0.5 ? `<div class="small" style="margin-top:6px">${t('gotAmt', { a: RT.money(r.amount) })}</div>` : ''}</div>`;
   }).join('');
-  const top = Math.max(b.total, b.spent, 1);
+  const top = Math.max(b.total, b.received, b.spent, 1);
   const line = (cls, v, max, over) => `<div class="ln"><div class="hb ${cls}"><i class="${over ? 'over' : ''}" style="width:${Math.min(100, v / max * 100)}%"></i></div><span>${RT.money(v)}</span></div>`;
   const cmax = Math.max(1, ...b.cats.map(c => Math.max(c.plan, c.used)));
-  const cats = b.cats.filter(c => c.plan || c.used).map(c => `<div class="cmp"><div><b>${h(c.cat.no + '. ' + L(c.cat))}</b> ${c.over ? `<span class="chip r">${t('overPlan')}</span>` : ''}<div class="small muted">${h(L(RT.GROUPS[c.cat.group]))}</div></div>
+  const cats = b.cats.filter(c => c.plan || c.used).map(c => `<div class="cmp"><div><b>${h(c.cat.no + '. ' + L(c.cat))}</b> ${c.over ? `<span class="chip r">${t('overPlan')}</span>` : c.shifted ? `<span class="chip y">${t('shifted')}</span>` : ''}<div class="small muted">${h(L(RT.GROUPS[c.cat.group]))}</div></div>
     <div class="two">${line('p', c.plan, cmax)}${line('a', c.used, cmax, c.over)}
     ${c.items.length ? `<details><summary>${t('items', { n: c.items.length })}</summary>${c.items.map(i => `<div class="small" style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px dashed var(--line)"><span>${h(i.name || L(c.cat.subs[i.sub]))}</span><span style="white-space:nowrap${i.over ? ';color:var(--r);font-weight:600' : ''}">${RT.money(i.used)} / ${RT.money(i.plan)}</span></div>`).join('')}</details>` : ''}</div></div>`).join('');
-  return `<div class="grid inst3">${cards}</div>
+  return `${noCards ? '' : `<div class="grid inst3">${cards}</div>`}
   <div class="card" style="margin-top:12px"><h3>${t('overview')}</h3>
     <div class="two" style="gap:6px">
       <div class="small">${t('totalBudget')}</div>${line('p', b.total, top)}
-      <div class="small">${t('received')}</div>${line('r', b.received, top)}
-      <div class="small">${t('actual')}</div>${line('a', b.spent, top, b.spent > b.total)}</div>
+      <div class="small">${t('received')}</div>${line('r', b.received, top, b.insts.some(x => x.over))}
+      <div class="small">${t('actual')}</div>${line('a', b.spent, top, b.overSpent)}</div>
     ${b.equipPct > RT.EQUIP_MAX_PCT && b.equipAllowed ? `<div class="al" style="margin-top:10px">${t('equipWarn', { p: Math.round(b.equipPct) })}</div>` : ''}
     <h3 style="margin-top:18px">${t('byCat')}</h3>
     <div class="legend" style="margin:0 0 6px"><span><b style="background:var(--plan)"></b>${t('planned')}</span><span><b style="background:var(--act)"></b>${t('actual')}</span><span><b style="background:var(--r)"></b>${t('overPlan')}</span></div>
@@ -1032,12 +1082,12 @@ function projectForm() {
   const n = d.start && d.end && d.end >= d.start ? RT.months(d) : 12;
   const mOpts = v => Array.from({ length: n }, (_, i) => `<option value="${i + 1}" ${+v === i + 1 ? 'selected' : ''}>${t('monthN', { n: i + 1 })}${d.start ? ' (' + RT.monthName(RT.addMonths(d.start, i), S.lang) + ')' : ''}</option>`).join('');
   const opts = (list, v) => list.map(x => `<option value="${x.key}" ${x.key === v ? 'selected' : ''}>${h(L(x))}</option>`).join('');
-  const total = +d.budget || 0, inst = RT.installments(d), pctSum = d.instPct.reduce((s, x) => s + (+x || 0), 0), planSum = d.budgetPlan.items.reduce((s, r) => s + (+r.amount || 0), 0);
+  const total = +d.budget || 0, inst = RT.installments(d), pctSum = d.instPct.reduce((s, x) => s + (+x || 0), 0);
   const catBox = c => {
     const its = d.budgetPlan.items.map((r, i) => ({ r, i })).filter(x => x.r.cat === c.key);
     const sum = its.reduce((s, x) => s + (+x.r.amount || 0), 0);
     const bad = c.key === 'equip' && !RT.equipAllowed(d);
-    return `<div class="catbox" style="border-left-color:${bad ? 'var(--r)' : c.group === 'inv' ? 'var(--o)' : 'var(--b)'}">${bad ? `<div class="al r" style="margin-bottom:8px">${t('equipMove')}</div>` : ''}<div class="head"><span>${h(c.no + '. ' + L(c))} <span class="muted small">· ${h(L(RT.GROUPS[c.group]))}</span></span><span class="small">${t('catTotal', { a: RT.money(sum) })}</span></div>
+    return `<div class="catbox" style="border-left-color:${bad ? 'var(--r)' : c.group === 'inv' ? 'var(--o)' : 'var(--b)'}">${bad ? `<div class="al r" style="margin-bottom:8px">${t('equipMove')}</div>` : ''}<div class="head"><span>${h(c.no + '. ' + L(c))} <span class="muted small">· ${h(L(RT.GROUPS[c.group]))}</span></span><span class="small" id="cs-${c.key}">${t('catTotal', { a: RT.money(sum) })}</span></div>
       ${its.map(({ r, i }) => `<div class="bi">
         <div><label for="bi-s${i}">${t('sub')}</label><select id="bi-s${i}" data-l="items" data-i="${i}" data-k="sub">${c.subs.map((s, j) => `<option value="${j}" ${+r.sub === j ? 'selected' : ''}>${h(L(s))}</option>`).join('')}</select></div>
         <div><label for="bi-n${i}">${t('itemName')}</label><input id="bi-n${i}" data-l="items" data-i="${i}" data-k="name" value="${h(r.name)}"></div>
@@ -1073,7 +1123,7 @@ function projectForm() {
       <div class="small" id="ip-sum" style="margin-top:6px">${instSum(d, total)}</div></div></div>
   <div class="small" style="margin-top:10px">${RT.equipAllowed(d) ? t('equipOk') : t('noEquip')}</div>
   ${RT.CATS.filter(c => c.key !== 'equip' || RT.equipAllowed(d) || d.budgetPlan.items.some(r => r.cat === 'equip')).map(catBox).join('')}
-  <p class="small"><span class="${total && Math.abs(planSum - total) > 0.5 ? 'chip y' : 'muted'}">${t('planSum', { a: RT.money(planSum) })}${total && Math.abs(planSum - total) > 0.5 ? t('notEq') : ''}</span></p></section>
+  <p class="small" id="plan-sum">${planChip(d)}</p></section>
   <section><h3>${t('s4')}</h3><div class="help">${t('s4help')}</div>
   <div class="rows" style="margin-top:12px">${d.activities.map((a, i) => `<div class="item">
     <div class="head"><span>${t('actN', { n: i + 1 })}</span><span class="actions" style="gap:6px">
@@ -1096,10 +1146,19 @@ function projectForm() {
     <div><button data-del="outputs" data-i="${i}">${t('del')}</button></div></div>`).join('') || `<p class="muted">${t('noOut')}</p>`}</div>
   <div class="actions" style="margin-top:10px"><button data-add="outputs">${t('addOut')}</button></div></section>
   <div class="savebar"><div class="actions"><button class="pri" id="f-save">${t('saveP')}</button>
-    ${d.id ? `<button id="f-del" class="link" style="color:var(--r)">${t('delP')}</button>` : ''}<span class="small muted" id="f-dirty"></span></div></div>`;
+    ${d.id ? `<button id="f-del" class="link" style="color:var(--r)">${t('delP')}</button>` : ''}<span class="small muted" id="f-dirty">${S.dirty ? t('dirty') : ''}</span></div></div>`;
 
   const m = $('#main');
-  const again = () => { const y = scrollY; projectForm(); scrollTo(0, y); };
+  // Leaving a field fires "change" while the mouse is already down on a button. Redrawing then would remove
+  // that button and lose the click (e.g. Save), so the redraw waits until the click has been handled.
+  let press = false, wait = false;
+  const again = () => { if (press) { wait = true; return; } wait = false; const y = scrollY; projectForm(); scrollTo(0, y); };
+  const release = () => { press = false; if (wait && d === S.draft && S.tab === 'project') { wait = false; again(); } };
+  m.onmousedown = e => { if (!e.target.closest('button')) return; press = true; document.addEventListener('mouseup', () => setTimeout(release, 80), { once: true }); };
+  const sums = () => {
+    RT.CATS.forEach(c => { const x = $('#cs-' + c.key); if (x) x.innerHTML = t('catTotal', { a: RT.money(d.budgetPlan.items.reduce((s, r) => s + (r.cat === c.key ? +r.amount || 0 : 0), 0)) }); });
+    $('#plan-sum').innerHTML = planChip(d); $('#ip-sum').innerHTML = instSum(d, +d.budget || 0);
+  };
   const upd = e => {
     const el = e.target;
     if (el.classList.contains('dtp') || (el.classList.contains('dtin') && e.type === 'input')) return;
@@ -1108,18 +1167,23 @@ function projectForm() {
       const k = el.dataset.f; d[k] = val(el);
       if (k === 'start' && d.start && (!d.end || d.end < d.start || d._autoEnd)) { d.end = RT.defaultEnd(d.start); d._autoEnd = true; }
       if (k === 'end') d._autoEnd = false;
-      if (['start', 'end', 'source', 'currency'].includes(k) || (k === 'budget' && e.type === 'change')) again();
+      S.dirty = true;
+      if (['start', 'end', 'source', 'currency'].includes(k)) again();
+      else if (k === 'budget') sums();
       else $('#dur').innerHTML = durText(d);
     } else if (el.dataset.l) {
       const list = el.dataset.l === 'items' ? d.budgetPlan.items : d[el.dataset.l];
       list[+el.dataset.i][el.dataset.k] = el.dataset.k === 'sub' ? +el.value : val(el);
-      if (el.dataset.rerender || (el.dataset.k === 'amount' && e.type === 'change')) again();
+      S.dirty = true;
+      if (el.dataset.rerender) again(); else if (el.dataset.k === 'amount') sums();
     }
-    const fd = $('#f-dirty'); if (fd) fd.textContent = t('dirty');
+    S.dirty = true; const fd = $('#f-dirty'); if (fd) fd.textContent = t('dirty');
   };
   m.oninput = upd; m.onchange = upd;
   m.onclick = async e => {
     const b = e.target.closest('button'); if (!b || b.dataset.cal) return;
+    press = false; // the click arrived; redraws are safe again
+    if (b.dataset.add || b.dataset.additem || b.dataset.del || b.dataset.mv) S.dirty = true;
     if (b.dataset.add) {
       const k = b.dataset.add;
       d[k].push(k === 'activities' ? { id: uid(), name: '', startMonth: 1, endMonth: 3, result: '', resultOther: '', progress: 0 }
@@ -1135,7 +1199,7 @@ function projectForm() {
       const f = m.querySelector(`[data-mv="${j}"][data-dir="${b.dataset.dir}"]:not([disabled])`) || m.querySelector(`[data-mv="${j}"]:not([disabled])`); if (f) f.focus();
     } else if (b.dataset.delact) {
       const i = +b.dataset.delact;
-      if (await ask(t('delAct', { n: i + 1, a: d.activities[i].name || '-' }), t('del'))) { d.activities.splice(i, 1); again(); }
+      if (await ask(t('delAct', { n: i + 1, a: d.activities[i].name || '-' }), t('del'))) { S.dirty = true; d.activities.splice(i, 1); again(); }
     } else if (b.id === 'f-save') {
       if (m.querySelector('.dtin[aria-invalid=true]')) return toast(t('badDate'), 1);
       if (!String(d.title).trim() || !d.start || !d.end) return toast(t('needBasic'), 1);
@@ -1143,19 +1207,30 @@ function projectForm() {
       if (Math.abs(d.instPct.reduce((s, x) => s + (+x || 0), 0) - 100) > 0.01) return toast(t('pctBad'), 1);
       const bad = d.activities.find(a => +a.endMonth < +a.startMonth);
       if (bad) return toast(t('actBad', { a: bad.name || '-' }), 1);
+      const sum = d.budgetPlan.items.reduce((s, r) => s + (+r.amount || 0), 0), total = +d.budget || 0;
+      if (sum && total && Math.abs(sum - total) > 0.5) {
+        const v = { a: RT.money(sum), b: RT.money(total) }, use = await ask(t('sumAsk', v), t('sumUse', v), t('sumKeep', v));
+        if (use === null) return toast(t('notSaved'), 1);
+        if (use) d.budget = sum;
+      }
       const p = clone(d); delete p._autoEnd;
       p.activities = p.activities.filter(a => String(a.name).trim());
       p.outputs = p.outputs.filter(o => String(o.target || '').trim());
       p.budgetPlan.items = p.budgetPlan.items.filter(r => String(r.name || '').trim() || +r.amount);
-      b.disabled = true;
+      if (S.busy) return;
+      S.busy = true; b.disabled = true;
       const s = await save(p, t('pSaved'));
-      b.disabled = false;
-      if (s) { S.draft = clone(s); go('home'); }
+      S.busy = false; b.disabled = false;
+      if (s) { wait = false; S.dirty = false; S.draft = clone(s); go('home'); }
     } else if (b.id === 'f-del') {
       if (!await ask(t('delPq', { t: d.title }), t('delPok'))) return;
       try { await call('remove', { id: d.id }); S.projects = S.projects.filter(p => p.id !== d.id); S.cur = S.projects.length ? S.projects[0].id : null; toast(t('pDeleted')); go('home'); } catch (x) { fail(x); }
     }
   };
+}
+function planChip(d) {
+  const sum = d.budgetPlan.items.reduce((s, r) => s + (+r.amount || 0), 0), total = +d.budget || 0, off = total && Math.abs(sum - total) > 0.5;
+  return `<span class="${off ? 'chip y' : 'muted'}">${t('planSum', { a: RT.money(sum) })}${off ? t('notEq') : ''}</span>`;
 }
 function instSum(d, total) {
   const inst = RT.installments(d), s = d.instPct.reduce((a, x) => a + (+x || 0), 0), ok = Math.abs(s - 100) < 0.01;
@@ -1187,7 +1262,8 @@ function reports(p) {
     n++;
     let act = '';
     if (d.kind === 'quarter') {
-      act = `<div class="actions"><button class="${d.done ? '' : 'pri'}" data-q="${d.q}">${d.done ? t('viewQ') : t('writeQ', { q: d.q })}</button>
+      act = `${isLate(d) ? `<p class="qlate">${t('qLate', { q: d.q, d: D(d.to) })}</p>` : ''}<div class="actions"><button class="${d.done ? '' : isLate(d) ? 'warn' : 'pri'}" data-q="${d.q}">${d.done ? t('viewQ') : t('writeQ', { q: d.q })}</button>
+        ${d.done ? `<button class="link" data-unsend="${d.q}">${t('qUnsend')}</button>` : isLate(d) ? '' : `<span class="chip">${t('qNot')}</span>`}
         <span class="small muted">${t('workPeriod', { a: D(d.periodFrom), b: D(d.periodEnd) })}</span></div>${S.openQ === d.q ? qForm(p, d, sysName) : ''}`;
     } else if (d.who === 'res') {
       act = d.done ? `<div><button class="link" data-undo="${d.key}">${t('undo')}</button></div>`
@@ -1208,6 +1284,11 @@ function reports(p) {
     else if (b.dataset.done) {
       const v = RT.parseDmy($('#dn-' + b.dataset.done).value); if (!v) return toast(t('badDate'), 1);
       P.done[b.dataset.done] = v; if (await save(P)) reports(cur());
+    } else if (b.dataset.unsend) {
+      const q = +b.dataset.unsend;
+      if (!await ask(t('qUnsendQ', { q }), t('qUnsend'))) return;
+      delete P.reports[q].submittedAt; S.openQ = null;
+      if (await save(P, t('undone'))) reports(cur());
     } else if (b.dataset.undo) { delete P.done[b.dataset.undo]; if (await save(P, t('undone'))) reports(cur()); }
     else if (b.id === 'qf-send') {
       const q = S.openQ, acts = {};
@@ -1239,42 +1320,56 @@ function qForm(p, d, sysName) {
 
 /* ---------- MONEY ---------- */
 function money(p) {
-  const b = RT.budget(p), inst = p.installments, items = p.budgetPlan.items;
+  const b = RT.budget(p), inst = p.installments, items = p.budgetPlan.items, open = items.filter(r => +r.amount > 0);
+  const room = c => Math.max(0, Math.floor(Math.min(b.left, c.limit - c.used) * 100 + 0.01) / 100);
   const exp = p.expenses.slice().sort((a, c) => a.date < c.date ? 1 : -1);
   const itemLabel = r => { const c = RT.byKey(RT.CATS, r.cat); return r.name || L(c.subs[r.sub] || ''); };
-  const itemSel = RT.CATS.map(c => { const its = items.filter(r => r.cat === c.key); return its.length ? `<optgroup label="${h(c.no + '. ' + L(c))}">${its.map(r => `<option value="${h(r.id)}">${h(itemLabel(r))}</option>`).join('')}</optgroup>` : ''; }).join('');
-  $('#main').innerHTML = `${budgetBlock(p)}
-  <section><h3>${t('recvTitle')}</h3><div class="grid inst3">${RT.installments(p).map(x => {
-    const r = inst[x.n - 1] || {};
-    return `<div class="card"><b>${t('inst', { n: x.n, p: x.pct })}</b><div class="small muted" style="margin-bottom:8px">${h(L(x))}</div>
+  const itemSel = RT.CATS.map(c => { const its = open.filter(r => r.cat === c.key); return its.length ? `<optgroup label="${h(c.no + '. ' + L(c))}">${its.map(r => `<option value="${h(r.id)}">${h(itemLabel(r))}</option>`).join('')}</optgroup>` : ''; }).join('');
+  $('#main').innerHTML = `<section style="margin-top:0"><h2>${t('recvTitle')}</h2><div class="grid inst3">${RT.installments(p).map(x => {
+    const r = inst[x.n - 1] || {}, bi = b.insts[x.n - 1];
+    return `<div class="card"><b>${t('inst', { n: x.n, p: x.pct })}</b><div class="small muted">${h(L(x))}</div><div style="margin:6px 0 8px">${t('recvCap', { a: RT.money(bi.cap) })}</div>${bi.over ? `<div class="al r small" style="margin-bottom:8px">${t('recvOver', { a: RT.money(bi.got - bi.cap) })}</div>` : ''}
       <label for="in-d${x.n}">${t('recvDate')}</label>${dateField('in-d' + x.n, r.receivedAt)}
       <label for="in-a${x.n}" style="margin-top:8px">${t('recvAmt')}</label>${numField('in-a' + x.n, r.amount, `placeholder="${RT.money(b.total * x.pct / 100)}"`)}
       <button style="margin-top:10px;width:100%" data-inst="${x.n}">${t('saveInst', { n: x.n })}</button></div>`;
   }).join('')}</div></section>
-  <section><h3>${t('expTitle')}</h3><p class="muted small">${t('expHelp')}</p>
-  ${items.length ? `<div class="item"><div><label for="ex-d">${t('payDate')}</label>${dateField('ex-d', S.today)}</div>
+  <section><h2>${t('expTitle')}</h2><p class="muted small">${t('expHelp')}</p>
+  ${b.received ? `<p>${t('leftAll', { a: RT.money(b.received), b: RT.money(b.spent), c: RT.money(Math.max(0, b.left)) })}</p>` : open.length ? `<p class="al">${t('noRecv')}</p>` : ''}
+  ${b.overSpent && b.received ? `<p class="al r">${t('spentOver', { a: RT.money(-b.left) })}</p>` : ''}
+  ${b.received ? b.overCats.map(c => `<p class="al r">${t('catOver', { c: h(L(c.cat)), a: RT.money(c.used - c.limit) })}</p>`).join('') : ''}
+  ${open.length ? `<div class="item"><div><label for="ex-d">${t('payDate')}</label>${dateField('ex-d', S.today)}</div>
     <div class="wide"><label for="ex-c">${t('budLine')}</label><select id="ex-c">${itemSel}</select></div>
     <div class="wide"><label for="ex-i">${t('detail')}</label><input id="ex-i" placeholder="${t('detailPh')}"></div>
     <div><label for="ex-a">${t('amount')}</label>${numField('ex-a', '')}</div>
-    <div><button class="pri" id="ex-add">${t('addExp')}</button></div></div>` : `<p class="al">${t('fillPlanFirst')}</p>`}
+    <div class="small" id="ex-left" style="grid-column:1/-1"></div>
+    <div><button class="pri" id="ex-add" ${b.received ? '' : 'disabled'}>${t('addExp')}</button></div></div>` : `<p class="al">${t('fillPlanFirst')}</p>`}
   ${exp.length ? `<div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>${t('date')}</th><th>${t('cat')}</th><th>${t('detail')}</th><th>${t('amount')}</th><th></th></tr></thead><tbody>
     ${exp.map(x => { const r = items.find(i => i.id === x.itemId), c = RT.byKey(RT.CATS, x.cat);
       return `<tr><td>${D(x.date)}</td><td>${h(c ? L(c) : '')}${r ? '<br><span class="small muted">' + h(itemLabel(r)) + '</span>' : ''}</td><td>${h(x.item)}</td><td>${RT.money(x.amount)}</td><td><button class="link" data-rm="${h(x.id)}">${t('del')}</button></td></tr>`; }).join('')}
-    </tbody></table></div>` : `<p class="muted">${t('noExp')}</p>`}</section>`;
+    </tbody></table></div>` : `<p class="muted">${t('noExp')}</p>`}</section>
+  <section><h2>${t('sumTitle')}</h2>${budgetBlock(p, true)}${b.planSum ? instTable(p) : ''}</section>`;
   const m = $('#main');
+  const showLeft = () => { const r = open.find(i => $('#ex-c') && i.id === $('#ex-c').value); if (!r || !b.received) return;
+    const c = b.cats.find(x => x.key === r.cat); $('#ex-left').innerHTML = t('leftCat', { c: h(L(c.cat)), a: RT.money(room(c)) }) + (c.avg ? ` <span class="muted">${t('avgNote')}</span>` : ''); };
+  showLeft(); m.onchange = e => { if (e.target.id === 'ex-c') showLeft(); };
   m.onclick = async e => {
     const bt = e.target.closest('button'); if (!bt || bt.dataset.cal) return;
     const P = clone(p);
     if (bt.dataset.inst) {
       const k = +bt.dataset.inst, dEl = $('#in-d' + k);
       if (dEl.value && !RT.parseDmy(dEl.value)) return toast(t('badDate'), 1);
-      P.installments[k - 1] = { receivedAt: RT.parseDmy(dEl.value), amount: val($('#in-a' + k)) };
+      const amt = val($('#in-a' + k)), cap = b.insts[k - 1].cap;
+      if (+amt && !dEl.value) return toast(t('recvNoDate'), 1);
+      if (+amt > cap + 0.5) return toast(t('recvBad', { n: k, a: RT.money(cap) }), 1);
+      P.installments[k - 1] = { receivedAt: RT.parseDmy(dEl.value), amount: amt };
       if (await save(P, t('instSaved', { n: k }))) money(cur());
     } else if (bt.id === 'ex-add') {
       const a = +val($('#ex-a')), item = $('#ex-i').value.trim(), itemId = $('#ex-c').value, dt = RT.parseDmy($('#ex-d').value);
       const r = P.budgetPlan.items.find(i => i.id === itemId);
       if (!dt) return toast(t('badDate'), 1);
       if (!a || a < 0 || !item || !r) return toast(t('needExp'), 1);
+      const c = b.cats.find(x => x.key === r.cat);
+      if (a > b.left + 0.005) return toast(t('payBadAll', { a: RT.money(Math.max(0, b.left)) }), 1);
+      if (a > room(c) + 0.005) return toast(t('payBadCat', { c: L(c.cat), a: RT.money(room(c)) }), 1);
       P.expenses.push({ id: uid(), date: dt, cat: r.cat, itemId, item, amount: a });
       if (await save(P, t('expSaved'))) money(cur());
     } else if (bt.dataset.rm) {
