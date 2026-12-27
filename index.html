@@ -9,15 +9,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* plain variables + media query (works on older phones) */
-:root{color-scheme:light;--g:#1d6b34;--b:#1d5fa8;--o:#e8590c;--r:#c62828;--y:#b88a00;--t:#0f766e;--m:#9b1c3c;
---plan:#1d5fa8;--act:#e8590c;--recv:#0f766e;
---bg:#ffffff;--ink:#13201a;--mute:#5b6b62;--line:#dde5df;--soft:#f2f5f3;--gl:#d7ecd5;--bl:#dbe8f8;--rl:#fbdada;--yl:#fff1c2;--ol:#ffe4d1;
---cg:#124a24;--cr:#a11d1d;--cy:#7a5b00;--cb:#174e8a;--acc:var(--g)}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;
---bg:#0f1714;--ink:#e8efe9;--mute:#9fb2a6;--line:#2a3832;--soft:#18231e;--gl:#1f3d27;--bl:#1b2c42;--rl:#43191a;--yl:#3a3010;--ol:#3f2414;
---cg:#bfe7c5;--cr:#ffb4b4;--cy:#ffe08a;--cb:#b8d4f5}}
-body[data-page=home]{--acc:var(--g)}body[data-page=project]{--acc:var(--b)}body[data-page=reports]{--acc:var(--o)}
-body[data-page=money]{--acc:var(--t)}body[data-page=institute]{--acc:var(--m)}
+:root{color-scheme:light;--g:#1f7a3f;--b:#0277bd;--o:#ffc21a;--r:#c62828;--y:#d99a00;--navy:#0a2463;--on:#fff;--onY:#1c2333;
+--plan:#0277bd;--act:#ffc21a;--recv:#7cc0ea;--ot:#855c00;
+--q1:#0288d1;--q2:#ffc21a;--q3:#1e4fa3;--q4:#ffdb70;
+--bg:#ffffff;--ink:#14213d;--mute:#55627a;--line:#d6e2ee;--soft:#eff5fa;--gl:#d7ecd5;--bl:#dceffb;--rl:#fbdada;--yl:#fff3c9;
+--cg:#124a24;--cr:#a11d1d;--cy:#6f4e00;--cb:#0a4f80;--acc:var(--b);--acct:#0269a6}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--ot:#ffd45c;
+--bg:#0c1526;--ink:#e8eef7;--mute:#a3b3ca;--line:#2a3a55;--soft:#17233a;--gl:#1f3d27;--bl:#14304a;--rl:#43191a;--yl:#3a3010;
+--cg:#bfe7c5;--cr:#ffb4b4;--cy:#ffe08a;--cb:#b8dcf7;--acct:#7cc4f0}}
+body[data-page=project]{--acc:#1e4fa3}body[data-page=reports]{--acc:var(--o);--on:var(--onY);--acct:var(--ot)}
+body[data-page=money]{--acc:#00798c}body[data-page=institute]{--acc:var(--navy)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Anuphan,'Noto Sans Thai',Tahoma,sans-serif;overflow-x:clip}
@@ -28,32 +29,32 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 input[aria-invalid=true]{border-color:var(--r);background:var(--rl)}
 textarea{min-height:76px;resize:vertical}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--acct);outline-offset:2px}
 label{display:block;font-weight:500;font-size:15px;margin-bottom:4px}
 button{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font-weight:500}
-button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--on)}
 button.warn{background:var(--r);border-color:var(--r);color:#fff}
-button.link{background:none;border:0;color:var(--acc);padding:8px 4px;text-decoration:underline}
+button.link{background:none;border:0;color:var(--acct);padding:8px 4px;text-decoration:underline}
 button.sq{padding:8px 12px;min-width:44px}
 button:disabled{opacity:.5;cursor:default}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
-header{background:#10261a;color:#fff}
+header{background:#0a2463;color:#fff}
 header .wrap{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding-block:12px}
 header h1{font-size:clamp(19px,3vw,24px);flex:1 1 200px}
 header .who{font-size:14px;opacity:.85;flex-basis:100%}
 header select{background:#ffffff14;border-color:#ffffff40;color:#fff;max-width:420px;flex:1 1 220px}
-header select option{color:#13201a;background:#fff}
+header select option{color:#14213d;background:#fff}
 header button{background:#ffffff1a;border-color:#ffffff40;color:#fff}
-nav{background:#10261a;position:sticky;top:0;z-index:5;border-bottom:4px solid var(--acc)}
+nav{background:#0a2463;position:sticky;top:0;z-index:5;border-bottom:4px solid var(--acc)}
 nav .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 nav a{flex:none;color:#fff;text-decoration:none;padding:10px 14px;font-weight:600;border-radius:8px 8px 0 0;opacity:.8;margin-top:6px}
-nav a[data-t=home]{--c:var(--g)}nav a[data-t=project]{--c:var(--b)}nav a[data-t=reports]{--c:var(--o)}nav a[data-t=money]{--c:var(--t)}nav a[data-t=institute]{--c:var(--m)}
+nav a[data-t=cover]{--c:#fff}nav a[data-t=home]{--c:#29a9ea}nav a[data-t=project]{--c:#5b8def}nav a[data-t=reports]{--c:var(--o)}nav a[data-t=money]{--c:#2cc0d3}nav a[data-t=institute]{--c:#a9b8dc}
 nav a::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:8px}
-nav a.on{background:var(--acc);opacity:1}nav a.on::before{background:#fff}
-.band{background:var(--acc);color:#fff}
+nav a.on{background:var(--acc);color:var(--on);opacity:1}nav a.on::before{background:var(--on)}body[data-page=institute] nav a.on{background:#fff;color:var(--navy)}body[data-page=institute] nav a.on::before{background:var(--navy)}body[data-page=institute] nav{border-bottom-color:var(--o)}
+.band{background:var(--acc);color:var(--on)}
 .band .wrap{padding-block:18px 20px}
-.band h2{margin:0;color:#fff}.band p{margin:4px 0 0;opacity:.92;font-size:15px}
-main{padding-block:20px 80px}
+.band h2{margin:0;color:inherit}.band p{margin:4px 0 0;opacity:.92;font-size:15px}
+main.wrap{padding-block:20px 80px}
 .muted{color:var(--mute)}.small{font-size:14px}
 .grid{display:grid;gap:12px}
 .kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
@@ -61,8 +62,8 @@ main{padding-block:20px 80px}
 .big{font-size:clamp(34px,6vw,50px);font-weight:700;line-height:1.05}
 .hero{background:var(--acc);color:#fff;border:0}.hero .muted{color:#ffffffd0}
 .bar{height:10px;border-radius:6px;background:var(--soft);overflow:hidden;position:relative}
-.bar i{position:absolute;inset:0 auto 0 0;background:var(--g);border-radius:6px}
-.hero .bar{background:#ffffff33}.hero .bar i{background:#fff}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--b);border-radius:6px}
+.hero .bar{background:#ffffff33}.hero .bar i{background:var(--o)}
 .alerts{display:grid;gap:8px;margin-bottom:16px}
 .al{padding:10px 14px;border-radius:10px;background:var(--yl);border-left:6px solid var(--y)}
 .al.r{background:var(--rl);border-color:var(--r)}.al.ok{background:var(--gl);border-color:var(--g)}
@@ -72,7 +73,7 @@ section{margin-top:28px}
 /* countdown badge: colour by urgency */
 .cd{display:inline-flex;align-items:baseline;gap:4px;padding:4px 12px;border-radius:10px;color:#fff;font-weight:600;white-space:nowrap;font-size:14px}
 .cd b{font-size:22px;line-height:1}
-.cd.late{background:var(--r)}.cd.c1{background:#e8590c}.cd.c2{background:#f59f00;color:#2b1d00}.cd.c3{background:var(--b)}.cd.c4{background:var(--t)}.cd.done{background:var(--g)}.cd.inst{background:var(--bl);color:var(--cb)}
+.cd.late{background:var(--r)}.cd.c1{background:#e8590c}.cd.c2{background:#f59f00;color:#2b1d00}.cd.c3{background:#1e4fa3}.cd.c4{background:var(--b)}.cd.done{background:var(--g)}.cd.inst{background:var(--bl);color:var(--cb)}
 /* timeline */
 .tl{border:1px solid var(--line);border-radius:12px;padding:12px 16px 16px;overflow:hidden}
 .tl .row{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:12px;align-items:center;padding:5px 0}
@@ -81,36 +82,61 @@ section{margin-top:28px}
 .tr{position:relative;height:26px;background:var(--soft);border-radius:6px}
 .tr .now{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--r);z-index:2}
 .tr .b{position:absolute;top:4px;bottom:4px;border-radius:5px;min-width:6px;font-size:12px;line-height:18px;color:#fff;padding:0 4px;overflow:hidden;white-space:nowrap}
-.b.inst{background:var(--b)}.b.res{background:var(--o)}.b.late{background:var(--r)}.b.done{background:var(--g)}
-.b.plan{background:#9cc7a6}.b.plan i{position:absolute;inset:0 auto 0 0;background:var(--g)}
-.b.q1,.b.q2{background:var(--g)}.b.q3{background:var(--b)}.b.q4{background:var(--o)}.b.qwait{opacity:.35}
+.b.inst{background:var(--b)}.b.res{background:var(--o);color:var(--onY)}.b.late{background:var(--r)}.b.done{background:var(--g)}
+.b.plan{background:#a9d5f0}.b.plan i{position:absolute;inset:0 auto 0 0;background:var(--b)}
+.b.q1{background:var(--q1)}.b.q2{background:var(--q2);color:var(--onY)}.b.q3{background:var(--q3)}.b.q4{background:var(--q4);color:var(--onY)}.b.qwait{opacity:.55}
 .months{display:flex;background:none;font-size:13px;color:var(--mute)}
 .months span{border-left:1px solid var(--line);padding-left:3px;overflow:hidden;white-space:nowrap}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:10px;color:var(--mute)}
 .legend b{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
 /* flowchart */
 .phases{display:flex;overflow-x:auto;padding-bottom:6px}
-.ph{flex:1 0 120px;position:relative;padding:10px 18px 10px 26px;color:#fff;background:#8a9a90;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%,14px 50%);margin-right:-8px}
+.ph{flex:1 0 120px;position:relative;padding:10px 18px 10px 26px;color:#fff;background:#8493aa;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%,14px 50%);margin-right:-8px}
 .ph:first-child{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%);padding-left:14px}
 .ph b{display:block;font-size:15px}.ph span{font-size:13px;opacity:.95}
-.ph.done{background:var(--g)}.ph.now{background:var(--o)}.ph.late{background:var(--r)}.ph.wait{background:var(--soft);color:var(--ink)}
+.ph.done{background:var(--g)}.ph.now{background:var(--o);color:var(--onY)}.ph.late{background:var(--r)}.ph.wait{background:var(--soft);color:var(--ink)}
 .flow{display:grid;margin-top:16px}
 .fl{display:grid;grid-template-columns:104px 40px minmax(0,1fr);align-items:start}
 .fl .dt0{text-align:right;padding:14px 4px 0 0;font-weight:600;font-size:14px;line-height:1.3}
 .fl .dt0 span{display:block;font-weight:400;color:var(--mute);font-size:13px}
 .fl .rail{position:relative;align-self:stretch;display:flex;justify-content:center}
 .fl .rail::before{content:"";position:absolute;top:0;bottom:0;width:3px;background:var(--line)}
-.node{position:relative;margin-top:10px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;background:#8a9a90;border:3px solid var(--bg)}
-.node.inst{background:var(--b)}.node.res{background:var(--o)}.node.done{background:var(--g)}.node.late{background:var(--r)}
-.fl .box{margin:4px 0 12px;border:1px solid var(--line);border-left:6px solid #8a9a90;border-radius:10px;padding:10px 14px;display:grid;gap:6px;background:var(--bg)}
+.node{position:relative;margin-top:10px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;background:#8493aa;border:3px solid var(--bg)}
+.node.inst{background:var(--b)}.node.res{background:var(--o);color:var(--onY)}.node.done{background:var(--g)}.node.late{background:var(--r)}
+.fl .box{margin:4px 0 12px;border:1px solid var(--line);border-left:6px solid #8493aa;border-radius:10px;padding:10px 14px;display:grid;gap:6px;background:var(--bg)}
 .fl .box.inst{border-left-color:var(--b);background:var(--soft)}.fl .box.res{border-left-color:var(--o)}.fl .box.done{border-left-color:var(--g)}.fl .box.late{border-left-color:var(--r);background:var(--rl)}
 .fl .top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
 .today{display:grid;grid-template-columns:104px 40px minmax(0,1fr);align-items:center;margin:2px 0 6px}
 .today .rail{display:flex;justify-content:center}.today .rail i{width:14px;height:14px;background:var(--r);transform:rotate(45deg)}
 .today b{color:var(--r);text-align:right;padding-right:4px;font-size:14px}.today hr{border:0;border-top:2px dashed var(--r);margin:0}
+/* cover: 12-month calendar by quarter */
+.cv{background:var(--navy);color:#fff;border-radius:16px;border-bottom:8px solid var(--o);padding:clamp(20px,4vw,40px);display:grid;gap:20px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:end}
+.cv h2{font-size:clamp(28px,4.6vw,48px);margin:6px 0 14px}.cv p{margin:0}
+.cv .org{color:var(--o);font-weight:600}.cv .pt{font-size:18px;font-weight:600}.cv .sub{opacity:.85;font-size:15px}
+.cv .nx{background:#ffffff14;border-radius:12px;padding:16px;display:grid;gap:8px;justify-items:start}
+.cv button{background:var(--o);border-color:var(--o);color:var(--onY)}
+.cal4{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:20px}
+.cq{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.cq>.qh{background:var(--qc);color:var(--qt);padding:10px 14px;display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;align-items:baseline}
+.cq>.qh b{font-size:19px}.cq>.qh span{font-size:14px}
+.cq .ms3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:12px 14px 14px}
+.cm h4{margin:0 0 6px;font-size:16px;line-height:1.2;display:flex;justify-content:space-between;gap:6px;align-items:baseline}.cm h4 span{font-weight:400;font-size:13px;color:var(--mute)}
+.cm.cur h4 b{background:var(--o);color:var(--onY);border-radius:6px;padding:0 6px}
+.dg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:13px;line-height:24px;font-variant-numeric:tabular-nums}
+.dg i{font-style:normal;color:var(--mute);font-size:12px}
+.dg .d{height:24px;border-radius:6px}.dg .d.out{opacity:.35}
+.dg .d.res,.cv-lg .res{background:var(--o);color:var(--onY);font-weight:700}.dg .d.inst,.cv-lg .inst{background:var(--bl);color:var(--cb);font-weight:700}
+.dg .d.done,.cv-lg .done{background:var(--g);color:#fff;font-weight:700}.dg .d.late,.cv-lg .late{background:var(--r);color:#fff;font-weight:700}
+.dg .d.end,.cv-lg .end{background:var(--navy);color:#fff;font-weight:700}
+.dg .d.now{box-shadow:0 0 0 2px var(--r)}
+.ev{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;font-size:13px;line-height:1.35}.ev li{display:flex;gap:6px}.ev b{flex:none;min-width:1.4em;text-align:right;font-variant-numeric:tabular-nums}
+.cv-lg{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:14px;color:var(--mute)}.cv-lg b{display:inline-block;width:18px;height:18px;border-radius:5px;margin-right:6px;vertical-align:-4px}.cv-lg .now{box-shadow:inset 0 0 0 2px var(--r)}
+.aft{margin-top:16px;border:1px solid var(--line);border-left:8px solid var(--o);border-radius:12px;padding:12px 16px}.aft ol{margin:6px 0 0;padding-left:22px}
+@media(max-width:1000px){.cal4{grid-template-columns:1fr}}
+@media(max-width:640px){.cv{grid-template-columns:1fr}.cq .ms3{grid-template-columns:1fr;gap:16px}.cm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);gap:0 14px}.cm h4{grid-column:1/-1}.ev{margin:22px 0 0;align-content:start}}
 /* money */
 .inst3{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
-.inst3 .card{border-top:6px solid var(--g)}.inst3 .card:nth-child(2){border-top-color:var(--b)}.inst3 .card:nth-child(3){border-top-color:var(--o)}
+.inst3 .card{border-top:6px solid var(--b)}.inst3 .card:nth-child(2){border-top-color:var(--o)}.inst3 .card:nth-child(3){border-top-color:#1e4fa3}
 .cmp{display:grid;grid-template-columns:minmax(0,30%) minmax(0,1fr);gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .two{display:grid;gap:4px}
 .ln{display:grid;grid-template-columns:minmax(0,1fr) 7.5em;gap:8px;align-items:center;font-size:14px}
@@ -141,7 +167,7 @@ table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:14px;color:var(--mute);font-weight:600}
 .dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px}
-.dot.l0{background:#2e9b4c}.dot.l1{background:#e0a800}.dot.l2{background:var(--r)}.dot.l-1{background:#8a9a90}
+.dot.l0{background:#2e9b4c}.dot.l1{background:#e0a800}.dot.l2{background:var(--r)}.dot.l-1{background:#8493aa}
 .filters{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));margin:12px 0}
 .modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:20}
 .modal.on{display:flex}
@@ -563,9 +589,18 @@ const TX = {
   lang: ['English', 'ภาษาไทย'],
   newP: ['+ โครงการใหม่', '+ New project'],
   logout: ['ออกจากระบบ', 'Sign out'],
-  tabs: [['หน้าแรก', 'ข้อมูลโครงการ', 'รายงานทุก 3 เดือน', 'การเงิน', 'สถาบันวิจัย'], ['Home', 'Project details', 'Reports every 3 months', 'Finance', 'Institute']],
-  bandS: [['Timeline 12 เดือน เวลาที่เหลือ และการเบิกจ่าย', 'กรอกตามข้อเสนอโครงการหรือเอกสารแนบท้ายสัญญา', 'ขั้นตอนทั้งหมดเรียงตามวันเป็น Flowchart พร้อมส่งรายงานทุก 3 เดือน', 'งบประมาณเทียบกับการเบิกจ่ายจริง', 'สำหรับเจ้าหน้าที่และผู้บริหารฝ่ายวิจัยที่ได้รับสิทธิ์'],
-    ['12-month timeline, time left and spending', 'Fill in from your proposal or the contract annex', 'Every step in date order as a flowchart, with the report every 3 months', 'Budget compared with actual spending', 'For authorised research staff and executives']],
+  tabs: [['หน้าปก', 'หน้าแรก', 'ข้อมูลโครงการ', 'รายงานทุก 3 เดือน', 'การเงิน', 'สถาบันวิจัย'], ['Cover', 'Home', 'Project details', 'Reports every 3 months', 'Finance', 'Institute']],
+  bandS: [['', 'Timeline 12 เดือน เวลาที่เหลือ และการเบิกจ่าย', 'กรอกตามข้อเสนอโครงการหรือเอกสารแนบท้ายสัญญา', 'ขั้นตอนทั้งหมดเรียงตามวันเป็น Flowchart พร้อมส่งรายงานทุก 3 เดือน', 'งบประมาณเทียบกับการเบิกจ่ายจริง', 'สำหรับเจ้าหน้าที่และผู้บริหารฝ่ายวิจัยที่ได้รับสิทธิ์'],
+    ['', '12-month timeline, time left and spending', 'Fill in from your proposal or the contract annex', 'Every step in date order as a flowchart, with the report every 3 months', 'Budget compared with actual spending', 'For authorised research staff and executives']],
+  org: ['สถาบันวิจัยและพัฒนา มหาวิทยาลัยราชภัฏอุดรธานี', 'Research and Development Institute, Udon Thani Rajabhat University'],
+  cvOpen: ['เข้าดูโครงการ', 'Open project'], cvCal: ['ปฏิทินโครงการ 12 เดือน เริ่มเดือนที่ทำสัญญา', '12-month project calendar from the contract month'],
+  cvDemo: ['ยังไม่มีโครงการ ปฏิทินนี้เป็นตัวอย่างที่เริ่มเดือนนี้ เมื่อเพิ่มโครงการแล้วจะเริ่มตามเดือนที่ทำสัญญา', 'No project yet. This sample calendar starts this month; yours will start from your contract month.'],
+  cvQ: ['ไตรมาสที่ {q}', 'Quarter {q}'], cvM: ['เดือนที่ {n}', 'Month {n}'], cvEnd: ['สิ้นสุดโครงการ', 'Project ends'],
+  cvAfter: ['หลังครบ 12 เดือน', 'After the 12 months'],
+  cvL: [['นักวิจัยต้องส่ง/ทำ', 'สถาบันฯ ดำเนินการ', 'เสร็จแล้ว', 'เลยกำหนด', 'สิ้นสุดโครงการ', 'วันนี้'], ['Researcher due', 'Institute acts', 'Done', 'Overdue', 'Project ends', 'Today']],
+  dow: [['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'], ['S', 'M', 'T', 'W', 'T', 'F', 'S']],
+  cvS: [{ contract: 'ลงนามสัญญา', notify6: 'สถาบันฯ แจ้งรายงาน 6 เดือน', report6: 'ส่งเล่มรอบ 6 เดือน', sys6: 'คีย์รายงาน 6 เดือน', notifyF: 'สถาบันฯ แจ้งส่งร่าง', draft: 'ส่งร่างฉบับสมบูรณ์', q: 'ส่งรายงาน Q' },
+    { contract: 'Sign contract', notify6: 'Call for 6-month report', report6: 'Submit 6-month report', sys6: 'Enter 6-month report', notifyF: 'Call for draft', draft: 'Submit draft final', q: 'Submit report Q' }],
   connErr: ['เชื่อมต่อระบบไม่ได้: ', 'Cannot connect: '],
   login: ['เข้าสู่ระบบ', 'Sign in'],
   loginHelp: ['กรอกอีเมลที่ใช้ติดต่อกับสถาบันวิจัยฯ แล้วกด "ส่งรหัสเข้าใช้" ระบบจะส่งรหัส 8 ตัวไปที่อีเมลนั้น ใช้รหัสเดิมได้ตลอด', 'Enter the e-mail you use with the Institute and press "Send access code". An 8-character code will be e-mailed to you; it can be used again later.'],
@@ -633,7 +668,7 @@ const TX = {
   needBasic: ['กรุณากรอกชื่อโครงการ วันเริ่ม และวันสิ้นสุด', 'Please enter the title, start date and end date'], badDate: ['รูปแบบวันที่ไม่ถูกต้อง (วว/ดด/ปปปป)', 'Invalid date (dd/mm/yyyy)'],
   actBad: ['กิจกรรม "{a}" เดือนสิ้นสุดอยู่ก่อนเดือนเริ่ม', 'Activity "{a}" ends before it starts'], pSaved: ['บันทึกข้อมูลโครงการแล้ว', 'Project saved'],
   delPq: ['ลบโครงการ "{t}" และข้อมูลทั้งหมดของโครงการนี้? กู้คืนไม่ได้', 'Delete "{t}" and all its data? This cannot be undone.'], delPok: ['ลบโครงการ', 'Delete project'], pDeleted: ['ลบโครงการแล้ว', 'Project deleted'],
-  rHelp: ['ขั้นตอนทั้งหมดของโครงการเรียงตามวัน (ช่วงปิดโครงการ: ส่งร่าง → ผู้ทรงคุณวุฒิอ่าน → แก้ไข → ส่งฉบับสมบูรณ์ → ปิดโครงการ): <b style="color:var(--o)">สีส้ม</b> = นักวิจัยต้องทำ, <b style="color:var(--b)">สีน้ำเงิน</b> = สถาบันฯ ดำเนินการ, <b style="color:var(--g)">สีเขียว</b> = เสร็จแล้ว, <b style="color:var(--r)">สีแดง</b> = เลยกำหนด รายงานรายไตรมาสใช้เวลาประมาณ 5 นาที', 'Every step in date order (closing: draft → expert review → revise → final report → closure): <b style="color:var(--o)">orange</b> = you act, <b style="color:var(--b)">blue</b> = the Institute acts, <b style="color:var(--g)">green</b> = done, <b style="color:var(--r)">red</b> = overdue. A quarterly report takes about 5 minutes.'],
+  rHelp: ['ขั้นตอนทั้งหมดของโครงการเรียงตามวัน (ช่วงปิดโครงการ: ส่งร่าง → ผู้ทรงคุณวุฒิอ่าน → แก้ไข → ส่งฉบับสมบูรณ์ → ปิดโครงการ): <b style="color:var(--ot)">สีเหลือง</b> = นักวิจัยต้องทำ, <b style="color:var(--cb)">สีน้ำเงิน</b> = สถาบันฯ ดำเนินการ, <b style="color:var(--g)">สีเขียว</b> = เสร็จแล้ว, <b style="color:var(--r)">สีแดง</b> = เลยกำหนด รายงานรายไตรมาสใช้เวลาประมาณ 5 นาที', 'Every step in date order (closing: draft → expert review → revise → final report → closure): <b style="color:var(--ot)">yellow</b> = you act, <b style="color:var(--cb)">blue</b> = the Institute acts, <b style="color:var(--g)">green</b> = done, <b style="color:var(--r)">red</b> = overdue. A quarterly report takes about 5 minutes.'],
   phStart: ['ลงนามสัญญา', 'Contract'], phClose: ['ปิดโครงการ', 'Closure'], ph6: ['รอบ 6 เดือน', '6-month'],
   instDoes: ['สถาบันฯ ดำเนินการ', 'Institute acts'], doneOn: ['เสร็จแล้ว {d}', 'Done {d}'],
   writeQ: ['เขียนรายงานไตรมาสที่ {q}', 'Write quarter {q} report'], viewQ: ['ดู/แก้ไขรายงาน', 'View / edit report'], workPeriod: ['ผลการดำเนินงาน {a} – {b}', 'Work period {a} – {b}'],
@@ -674,7 +709,7 @@ const U = () => RT.unit(S.tab === 'project' ? (S.draft || {}) : (cur() || {}), S
 const t = (k, v) => { const x = TX[k]; if (!x) return k; const s = x[li()]; return typeof s === 'string' && (v || s.indexOf('{u}') >= 0) ? RT.fill(s, Object.assign({ u: U() }, v)) : s; };
 const L = o => RT.L(o, S.lang);
 const D = (s, long) => RT.date(s, S.lang, long);
-const TABS = ['home', 'project', 'reports', 'money', 'institute'];
+const TABS = ['cover', 'home', 'project', 'reports', 'money', 'institute'];
 const icon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
 
 function call(action, payload) {
@@ -810,8 +845,8 @@ $('#btn-lang').onclick = () => {
 
 /* ---------- routing ---------- */
 function route() {
-  const x = (location.hash || '#home').slice(1);
-  S.tab = TABS.includes(x) ? x : 'home';
+  const x = (location.hash || '#cover').slice(1);
+  S.tab = TABS.includes(x) ? x : 'cover';
   if (S.tab === 'project') S.draft = cur() ? clone(cur()) : (S.draft && !S.draft.id ? S.draft : blank());
   render();
 }
@@ -825,7 +860,7 @@ function header() {
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.t === S.tab));
   document.body.dataset.page = S.tab;
   const i = TABS.indexOf(S.tab);
-  $('#band').hidden = false; $('#band-t').textContent = t('tabs')[i]; $('#band-s').textContent = t('bandS')[i];
+  $('#band').hidden = S.tab === 'cover'; $('#band-t').textContent = t('tabs')[i]; $('#band-s').textContent = t('bandS')[i];
 }
 $('#pick').onchange = e => { S.cur = e.target.value; route(); };
 $('#btn-new').onclick = () => { S.cur = null; S.draft = blank(); go('project'); };
@@ -837,6 +872,7 @@ function render() {
   m.oninput = m.onchange = m.onclick = null;
   if (S.tab === 'institute') return institute();
   if (S.tab === 'project') return projectForm();
+  if (S.tab === 'cover') return cover(p);
   if (!p) {
     m.innerHTML = `<div class="empty"><h2>${t('noProj')}</h2><p class="muted">${t('noProjHelp')}</p><button class="pri" id="first">${t('firstP')}</button></div>`;
     $('#first').onclick = () => { S.draft = blank(); go('project'); };
@@ -854,6 +890,44 @@ async function save(p, msg) {
     S.cur = saved.id; toast(msg || t('saved'));
     return saved;
   } catch (e) { fail(e); return null; }
+}
+
+/* ---------- COVER: 12-month calendar from the contract month, by quarter ---------- */
+function cover(p) {
+  const first = (p ? p.start : S.today).slice(0, 8) + '01';
+  const x = p || RT.normalize({ start: first, end: RT.defaultEnd(first) });
+  const last = RT.addDays(RT.addMonths(first, 12), -1), sh = t('cvS');
+  const ev = RT.deadlines(x, S.grace, S.lang).filter(d => d.to >= first).map(d => ({ on: d.to, left: RT.diff(S.today, d.to), long: d.label,
+    t: d.kind === 'quarter' ? sh.q + d.q : sh[d.key] || d.label,
+    c: d.who === 'inst' ? 'inst' : d.done ? 'done' : p && d.to < S.today ? 'late' : 'res' }));
+  ev.push({ on: x.end, t: t('cvEnd'), long: t('cvEnd'), c: 'end' });
+  ev.sort((a, b) => a.on < b.on ? -1 : a.on > b.on ? 1 : 0);
+  const rank = ['late', 'res', 'done', 'inst', 'end'];
+  const yr = d => { const y = +d.slice(0, 4); return S.lang === 'en' ? y : y + 543; };
+  const month = k => {
+    const m0 = RT.addMonths(first, k), key = m0.slice(0, 7), n = +RT.addDays(RT.addMonths(m0, 1), -1).slice(8), pad = RT.parse(m0).getDay();
+    const mine = ev.filter(e => e.on.slice(0, 7) === key);
+    let g = t('dow').map(d => `<i>${d}</i>`).join('') + '<span></span>'.repeat(pad);
+    for (let d = 1; d <= n; d++) {
+      const iso = key + '-' + String(d).padStart(2, '0'), hit = mine.filter(e => e.on === iso).sort((a, b) => rank.indexOf(a.c) - rank.indexOf(b.c));
+      g += `<span class="d ${hit.length ? hit[0].c : ''} ${iso === S.today ? 'now' : ''} ${iso < x.start || iso > x.end ? 'out' : ''}"${hit.length ? ` title="${h(hit.map(e => e.long).join(' / '))}"` : ''}>${d}</span>`;
+    }
+    return `<div class="cm ${key === S.today.slice(0, 7) ? 'cur' : ''}"><h4><b>${RT.monthName(m0, S.lang)} ${yr(m0)}</b><span>${t('cvM', { n: k + 1 })}</span></h4><div class="dg">${g}</div>
+      ${mine.length ? `<ul class="ev">${mine.map(e => `<li><b>${+e.on.slice(8)}</b><span>${e.c === 'done' ? '✓ ' : ''}${h(e.t)}</span></li>`).join('')}</ul>` : ''}</div>`;
+  };
+  const qs = [1, 2, 3, 4].map(q => { const a = RT.addMonths(first, 3 * q - 3), b = RT.addMonths(a, 2);
+    return `<section class="cq" style="margin:0;--qc:var(--q${q});--qt:${q % 2 ? '#fff' : 'var(--onY)'}"><div class="qh"><b>${t('cvQ', { q })}</b><span>${RT.monthName(a, S.lang)} ${yr(a)} – ${RT.monthName(b, S.lang)} ${yr(b)}</span></div>
+      <div class="ms3">${[0, 1, 2].map(i => month(3 * q - 3 + i)).join('')}</div></section>`; }).join('');
+  const st = p && RT.status(p, S.today, S.grace, S.lang), after = ev.filter(e => e.on > last);
+  $('#main').innerHTML = `<div class="cv"><div><p class="org">${t('org')}</p><h2>${t('app')}</h2>
+      ${p ? `<p class="pt">${h(p.title)}</p><p class="sub">${h(p.lead)} · ${h(RT.sourceName(p, S.lang))} · ${D(p.start, 1)} – ${D(p.end, 1)}</p>` : `<p class="sub">${t('cvDemo')}</p>`}</div>
+    <div class="nx">${p ? (st.next ? `<span class="sub">${t('nextTodo')}</span><b>${h(st.next.label)}</b>${cd(st.next.left)}` : `<b>${st.closed ? t('lv')[-1] : t('nothing')}</b>`) : ''}
+      <button id="cv-go">${p ? t('cvOpen') : t('firstP')}</button></div></div>
+    <h2 style="margin:28px 0 0">${t('cvCal')}</h2>
+    <div class="cv-lg">${['res', 'inst', 'done', 'late', 'end', 'now'].map((c, i) => `<span><b class="${c}"></b>${t('cvL')[i]}</span>`).join('')}</div>
+    <div class="cal4">${qs}</div>
+    ${after.length ? `<div class="aft"><b>${t('cvAfter')}</b><ol>${after.map(e => `<li>${e.c === 'done' ? '✓ ' : ''}${h(e.long)} <b>${D(e.on)}</b></li>`).join('')}</ol></div>` : ''}`;
+  $('#cv-go').onclick = () => { if (p) go('home'); else { S.draft = blank(); go('project'); } };
 }
 
 /* ---------- HOME: 12-month timeline + budget dashboard ---------- */
@@ -901,7 +975,7 @@ function home(p) {
       <div class="bar" style="margin:8px 0 4px"><i style="width:${st.actual}%"></i><span style="position:absolute;top:0;bottom:0;left:${st.plan}%;width:3px;background:var(--ink)"></span></div>
       <div class="muted small">${t('planShould', { p: st.plan })} ${st.actual < st.plan - 10 ? `<span class="chip y">${t('behind')}</span>` : ''}</div>`}</div>
     <div class="card"><div class="muted small">${t('spentPct')}</div>
-      <div class="big" style="font-size:40px;color:var(--act)">${b.total ? Math.round(b.spent / b.total * 100) : 0}%</div>
+      <div class="big" style="font-size:40px;color:var(--ot)">${b.total ? Math.round(b.spent / b.total * 100) : 0}%</div>
       <div class="muted small">${t('ofBaht', { a: RT.money(b.spent), b: RT.money(b.total) })}</div></div>
   </div>
   <section><h2>${t('tlTitle', { m: RT.months(p) })}</h2>
@@ -913,7 +987,7 @@ function home(p) {
     <div class="grp">${t('tlInst')}</div>${msRows}
     <div class="grp">${t('tlAct')}</div>${acts}
     <div class="legend"><span><b style="background:var(--b)"></b>${t('lgInst')}</span><span><b style="background:var(--o)"></b>${t('lgRes')}</span><span><b style="background:var(--g)"></b>${t('lgDone')}</span>
-      <span><b style="background:var(--r)"></b>${t('lateW')}</span><span><b style="background:#9cc7a6"></b>${t('lgPlan')}</span><span><b style="background:var(--r);width:3px"></b>${t('lgToday')}</span></div>
+      <span><b style="background:var(--r)"></b>${t('lateW')}</span><span><b style="background:#a9d5f0"></b>${t('lgPlan')}</span><span><b style="background:var(--r);width:3px"></b>${t('lgToday')}</span></div>
   </div></section>
   <section><h2>${t('budTitle')}</h2>${budgetBlock(p)}</section>
   <section><h2>${t('outTitle')}</h2>${outputsBlock(p)}</section>`;
