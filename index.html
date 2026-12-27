@@ -27,7 +27,7 @@ h2{font-size:clamp(22px,3vw,28px);margin-bottom:12px}
 h3{font-size:18px;margin-bottom:8px}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-input[aria-invalid=true]{border-color:var(--r);background:var(--rl)}
+input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--r);background:var(--rl)}
 textarea{min-height:76px;resize:vertical}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--acct);outline-offset:2px}
 label{display:block;font-weight:500;font-size:15px;margin-bottom:4px}
@@ -714,7 +714,10 @@ const TX = {
   tblNote: ['ค่าใช้สอยและค่าวัสดุถัวเฉลี่ยจ่ายได้ในหมวดเดียวกัน หรือข้ามหมวดไม่เกินร้อยละ 20 ของงบประมาณหมวดที่รับเข้า', 'Operating and material costs may be averaged within a category, or across the two up to 20% of the budget of the receiving category.'], recvDate: ['วันที่ได้รับเงิน', 'Date received'], recvAmt: ['จำนวนเงินที่ได้รับ ({u})', 'Amount received ({u})'], saveInst: ['บันทึกงวดที่ {n}', 'Save instalment {n}'], instSaved: ['บันทึกงวดที่ {n} แล้ว', 'Instalment {n} saved'],
   expTitle: ['2. บันทึกการเบิกจ่ายจริง', '2. Record actual spending'], expHelp: ['บันทึกตามหลักฐานการจ่าย และเลือกรายการให้ตรงกับแผนงบประมาณ รวมแล้วต้องไม่เกินเงินที่ได้รับ', 'Record each payment from its receipt and pick the matching budget line. The total may not exceed the money received.'],
   payDate: ['วันที่จ่าย', 'Date paid'], budLine: ['รายการตามแผนงบประมาณ', 'Budget line'], detail: ['รายละเอียด', 'Details'], detailPh: ['เช่น ค่าเดินทางลงพื้นที่ครั้งที่ 1', 'e.g. field trip 1 travel'],
-  addExp: ['+ บันทึกรายจ่าย', '+ Add payment'], needExp: ['กรุณาเลือกรายการ กรอกรายละเอียดและจำนวนเงิน', 'Please choose a budget line and enter details and amount'], expSaved: ['บันทึกรายจ่ายแล้ว', 'Payment saved'],
+  addExp: ['+ บันทึกรายจ่าย', '+ Add payment'], newPay: ['+ เพิ่มรายการจ่าย', '+ Add another payment'], newLine: ['+ รายการใหม่ในหมวด{c}', '+ New line in {c}'], newSub: ['ประเภทของรายการใหม่', 'Type of the new line'], newName: ['ชื่อรายการใหม่', 'Name of the new line'],
+  newHelp: ['รายการนี้ไม่มีในแผนงบ จะใช้เงินจากหมวดเดียวกันโดยงบรวมไม่เปลี่ยน', 'This line is not in the plan. It uses the same category\'s money; the total budget does not change.'], needName: ['กรุณากรอกชื่อรายการใหม่', 'Please name the new line'],
+  edit: ['แก้ไข', 'Edit'], editing: ['กำลังแก้ไขรายการ: {i} · {a} {u}', 'Editing: {i} · {a} {u}'], saveExp: ['บันทึกการแก้ไข', 'Save changes'], cancelEdit: ['ยกเลิกการแก้ไข', 'Cancel editing'], expEdited: ['แก้ไขรายการแล้ว', 'Payment updated'],
+  needDate: ['กรุณากรอกวันที่จ่ายให้ถูกต้อง (วว/ดด/ปปปป)', 'Please enter a valid payment date (dd/mm/yyyy)'], needLine: ['กรุณาเลือกรายการตามแผนงบประมาณ', 'Please choose a budget line'], needItem: ['กรุณากรอกรายละเอียดการจ่าย', 'Please enter the payment details'], needAmt: ['กรุณากรอกจำนวนเงิน', 'Please enter the amount'], expSaved: ['บันทึกรายจ่ายแล้ว', 'Payment saved'],
   delExp: ['ลบรายการจ่ายนี้?', 'Delete this payment?'], expDeleted: ['ลบรายการแล้ว', 'Payment deleted'], noExp: ['ยังไม่มีรายการเบิกจ่าย', 'No payments yet'], fillPlanFirst: ['กรอกแผนงบประมาณในหน้า "ข้อมูลโครงการ" ก่อน', 'Fill in the budget plan on "Project details" first'],
   date: ['วันที่', 'Date'], cat: ['หมวด', 'Category'],
   instOnly: ['หน้าสำหรับสถาบันวิจัยและพัฒนา', 'Research and Development Institute'], instNo: ['เฉพาะเจ้าหน้าที่ฝ่ายวิจัยและผู้บริหารที่ได้รับสิทธิ์เท่านั้น บัญชี {e} ยังไม่ได้รับสิทธิ์', 'Only authorised research staff and executives. The account {e} is not authorised.'],
@@ -922,7 +925,7 @@ function render() {
     return;
   }
   if (S.tab === 'reports') return reports(p);
-  if (S.tab === 'money') return money(p);
+  if (S.tab === 'money') { S.editExp = null; return money(p); }
   home(p);
 }
 async function save(p, msg) {
@@ -1320,11 +1323,15 @@ function qForm(p, d, sysName) {
 
 /* ---------- MONEY ---------- */
 function money(p) {
-  const b = RT.budget(p), inst = p.installments, items = p.budgetPlan.items, open = items.filter(r => +r.amount > 0);
-  const room = c => Math.max(0, Math.floor(Math.min(b.left, c.limit - c.used) * 100 + 0.01) / 100);
+  const b = RT.budget(p), inst = p.installments, items = p.budgetPlan.items;
+  // new lines only where money may be averaged within the category
+  const canNew = b.cats.filter(c => c.avg && c.plan > 0), open = items.filter(r => +r.amount > 0 || (r.name && canNew.some(c => c.key === r.cat)));
+  const ed = p.expenses.find(x => x.id === S.editExp) || null, back = ed ? +ed.amount || 0 : 0; // the payment being edited does not count against itself
+  const left = b.left + back;
+  const room = c => Math.max(0, Math.floor(Math.min(left, c.limit - c.used + (ed && ed.cat === c.key ? back : 0)) * 100 + 0.01) / 100);
   const exp = p.expenses.slice().sort((a, c) => a.date < c.date ? 1 : -1);
   const itemLabel = r => { const c = RT.byKey(RT.CATS, r.cat); return r.name || L(c.subs[r.sub] || ''); };
-  const itemSel = RT.CATS.map(c => { const its = open.filter(r => r.cat === c.key); return its.length ? `<optgroup label="${h(c.no + '. ' + L(c))}">${its.map(r => `<option value="${h(r.id)}">${h(itemLabel(r))}</option>`).join('')}</optgroup>` : ''; }).join('');
+  const itemSel = RT.CATS.map(c => { const its = open.filter(r => r.cat === c.key); return its.length ? `<optgroup label="${h(c.no + '. ' + L(c))}">${its.map(r => `<option value="${h(r.id)}">${h(itemLabel(r))}</option>`).join('')}${canNew.some(x => x.key === c.key) ? `<option value="new:${c.key}">${t('newLine', { c: h(L(c)) })}</option>` : ''}</optgroup>` : ''; }).join('');
   $('#main').innerHTML = `<section style="margin-top:0"><h2>${t('recvTitle')}</h2><div class="grid inst3">${RT.installments(p).map(x => {
     const r = inst[x.n - 1] || {}, bi = b.insts[x.n - 1];
     return `<div class="card"><b>${t('inst', { n: x.n, p: x.pct })}</b><div class="small muted">${h(L(x))}</div><div style="margin:6px 0 8px">${t('recvCap', { a: RT.money(bi.cap) })}</div>${bi.over ? `<div class="al r small" style="margin-bottom:8px">${t('recvOver', { a: RT.money(bi.got - bi.cap) })}</div>` : ''}
@@ -1336,21 +1343,30 @@ function money(p) {
   ${b.received ? `<p>${t('leftAll', { a: RT.money(b.received), b: RT.money(b.spent), c: RT.money(Math.max(0, b.left)) })}</p>` : open.length ? `<p class="al">${t('noRecv')}</p>` : ''}
   ${b.overSpent && b.received ? `<p class="al r">${t('spentOver', { a: RT.money(-b.left) })}</p>` : ''}
   ${b.received ? b.overCats.map(c => `<p class="al r">${t('catOver', { c: h(L(c.cat)), a: RT.money(c.used - c.limit) })}</p>`).join('') : ''}
-  ${open.length ? `<div class="item"><div><label for="ex-d">${t('payDate')}</label>${dateField('ex-d', S.today)}</div>
+  ${open.length ? `<div class="item" id="ex-form"${ed ? ' style="border:2px solid var(--o)"' : ''}>${ed ? `<div class="al" style="grid-column:1/-1">${t('editing', { i: h(ed.item), a: RT.money(ed.amount) })}</div>` : ''}<div><label for="ex-d">${t('payDate')}</label>${dateField('ex-d', ed ? ed.date : S.today)}</div>
     <div class="wide"><label for="ex-c">${t('budLine')}</label><select id="ex-c">${itemSel}</select></div>
-    <div class="wide"><label for="ex-i">${t('detail')}</label><input id="ex-i" placeholder="${t('detailPh')}"></div>
-    <div><label for="ex-a">${t('amount')}</label>${numField('ex-a', '')}</div>
+    <div class="wide" id="ex-new" hidden><label for="ex-s">${t('newSub')}</label><select id="ex-s"></select><label for="ex-n" style="margin-top:8px">${t('newName')}</label><input id="ex-n"><p class="small muted" style="margin:4px 0 0">${t('newHelp')}</p></div>
+    <div class="wide"><label for="ex-i">${t('detail')}</label><input id="ex-i" placeholder="${t('detailPh')}" value="${ed ? h(ed.item) : ''}"></div>
+    <div><label for="ex-a">${t('amount')}</label>${numField('ex-a', ed ? ed.amount : '')}</div>
     <div class="small" id="ex-left" style="grid-column:1/-1"></div>
-    <div><button class="pri" id="ex-add" ${b.received ? '' : 'disabled'}>${t('addExp')}</button></div></div>` : `<p class="al">${t('fillPlanFirst')}</p>`}
+    <div id="ex-err" class="al r" role="alert" style="grid-column:1/-1" hidden></div>
+    <div class="actions" style="grid-column:1/-1"><button class="pri" id="ex-add" ${b.received || ed ? '' : 'disabled'}>${t(ed ? 'saveExp' : 'addExp')}</button>${ed ? `<button id="ex-cancel">${t('cancelEdit')}</button>` : ''}</div></div>` : `<p class="al">${t('fillPlanFirst')}</p>`}
   ${exp.length ? `<div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>${t('date')}</th><th>${t('cat')}</th><th>${t('detail')}</th><th>${t('amount')}</th><th></th></tr></thead><tbody>
     ${exp.map(x => { const r = items.find(i => i.id === x.itemId), c = RT.byKey(RT.CATS, x.cat);
-      return `<tr><td>${D(x.date)}</td><td>${h(c ? L(c) : '')}${r ? '<br><span class="small muted">' + h(itemLabel(r)) + '</span>' : ''}</td><td>${h(x.item)}</td><td>${RT.money(x.amount)}</td><td><button class="link" data-rm="${h(x.id)}">${t('del')}</button></td></tr>`; }).join('')}
-    </tbody></table></div>` : `<p class="muted">${t('noExp')}</p>`}</section>
+      return `<tr><td>${D(x.date)}</td><td>${h(c ? L(c) : '')}${r ? '<br><span class="small muted">' + h(itemLabel(r)) + '</span>' : ''}</td><td>${h(x.item)}</td><td>${RT.money(x.amount)}</td><td><div class="actions">${open.length ? `<button data-ed="${h(x.id)}">${t('edit')}</button>` : ''}<button class="link" data-rm="${h(x.id)}">${t('del')}</button></div></td></tr>`; }).join('')}
+    </tbody></table></div>${open.length ? `<button id="ex-more" style="margin-top:12px">${t('newPay')}</button>` : ''}` : `<p class="muted">${t('noExp')}</p>`}</section>
   <section><h2>${t('sumTitle')}</h2>${budgetBlock(p, true)}${b.planSum ? instTable(p) : ''}</section>`;
   const m = $('#main');
-  const showLeft = () => { const r = open.find(i => $('#ex-c') && i.id === $('#ex-c').value); if (!r || !b.received) return;
+  const newCat = () => { const x = $('#ex-c'); return x && x.value.startsWith('new:') ? x.value.slice(4) : ''; };
+  const showNew = () => { const k = newCat(); $('#ex-new').hidden = !k; if (k) $('#ex-s').innerHTML = RT.byKey(RT.CATS, k).subs.map((s, j) => `<option value="${j}">${h(L(s))}</option>`).join(''); };
+  const showLeft = () => { const k = newCat(), r = k ? { cat: k } : open.find(i => $('#ex-c') && i.id === $('#ex-c').value); if (!r || !b.received) return;
     const c = b.cats.find(x => x.key === r.cat); $('#ex-left').innerHTML = t('leftCat', { c: h(L(c.cat)), a: RT.money(room(c)) }) + (c.avg ? ` <span class="muted">${t('avgNote')}</span>` : ''); };
-  showLeft(); m.onchange = e => { if (e.target.id === 'ex-c') showLeft(); };
+  if (ed && open.length) { const l = open.find(r => r.id === ed.itemId) || open.find(r => r.cat === ed.cat); if (l) $('#ex-c').value = l.id; }
+  showLeft(); m.onchange = e => { if (e.target.id === 'ex-c') { showNew(); showLeft(); if (newCat()) $('#ex-n').focus(); } };
+  m.oninput = e => { if (/^ex-/.test(e.target.id)) { e.target.removeAttribute('aria-invalid'); $('#ex-err').hidden = true; } };
+  // say what is wrong next to the button, mark the field and take the user to it
+  const bad = (id, msg) => { const x = $('#ex-err'), f = $(id); x.innerHTML = h(msg); x.hidden = false; f.setAttribute('aria-invalid', 'true'); f.focus({ preventScroll: true }); $('#ex-form').scrollIntoView({ block: 'center' }); };
+  const toForm = () => { const f = $('#ex-form'); if (f) f.scrollIntoView({ block: 'center' }); };
   m.onclick = async e => {
     const bt = e.target.closest('button'); if (!bt || bt.dataset.cal) return;
     const P = clone(p);
@@ -1363,15 +1379,27 @@ function money(p) {
       P.installments[k - 1] = { receivedAt: RT.parseDmy(dEl.value), amount: amt };
       if (await save(P, t('instSaved', { n: k }))) money(cur());
     } else if (bt.id === 'ex-add') {
-      const a = +val($('#ex-a')), item = $('#ex-i').value.trim(), itemId = $('#ex-c').value, dt = RT.parseDmy($('#ex-d').value);
-      const r = P.budgetPlan.items.find(i => i.id === itemId);
-      if (!dt) return toast(t('badDate'), 1);
-      if (!a || a < 0 || !item || !r) return toast(t('needExp'), 1);
+      const a = +val($('#ex-a')), item = $('#ex-i').value.trim(), dt = RT.parseDmy($('#ex-d').value), nc = newCat(), nn = $('#ex-n').value.trim();
+      let r = P.budgetPlan.items.find(i => nc ? i.cat === nc && nn && i.name === nn : i.id === $('#ex-c').value);
+      if (nc && nn && !r) { r = { id: uid(), cat: nc, sub: +$('#ex-s').value, name: nn, amount: 0 }; P.budgetPlan.items.push(r); }
+      const itemId = r && r.id;
+      document.querySelectorAll('#ex-form [aria-invalid]').forEach(x => x.removeAttribute('aria-invalid'));
+      if (!dt) return bad('#ex-d', t('needDate'));
+      if (nc && !nn) return bad('#ex-n', t('needName'));
+      if (!r) return bad('#ex-c', t('needLine'));
+      if (!item) return bad('#ex-i', t('needItem'));
+      if (!a || a < 0) return bad('#ex-a', t('needAmt'));
       const c = b.cats.find(x => x.key === r.cat);
-      if (a > b.left + 0.005) return toast(t('payBadAll', { a: RT.money(Math.max(0, b.left)) }), 1);
-      if (a > room(c) + 0.005) return toast(t('payBadCat', { c: L(c.cat), a: RT.money(room(c)) }), 1);
-      P.expenses.push({ id: uid(), date: dt, cat: r.cat, itemId, item, amount: a });
-      if (await save(P, t('expSaved'))) money(cur());
+      if (!(ed && ed.cat === r.cat && a <= back)) { // lowering or keeping an amount is always allowed
+        if (a > left + 0.005) return bad('#ex-a', t('payBadAll', { a: RT.money(Math.max(0, left)) }));
+        if (a > room(c) + 0.005) return bad('#ex-a', t('payBadCat', { c: L(c.cat), a: RT.money(room(c)) }));
+      }
+      const rec = { id: ed ? ed.id : uid(), date: dt, cat: r.cat, itemId, item, amount: a };
+      if (ed) P.expenses = P.expenses.map(x => x.id === ed.id ? rec : x); else P.expenses.push(rec);
+      bt.disabled = true;
+      if (await save(P, t(ed ? 'expEdited' : 'expSaved'))) { S.editExp = null; money(cur()); } else bt.disabled = false;
+    } else if (bt.dataset.ed) { S.editExp = bt.dataset.ed; money(p); toForm(); $('#ex-a').focus({ preventScroll: true });
+    } else if (bt.id === 'ex-cancel' || bt.id === 'ex-more') { if (S.editExp) { S.editExp = null; money(p); } toForm(); if (bt.id === 'ex-more') $('#ex-i').focus({ preventScroll: true });
     } else if (bt.dataset.rm) {
       if (!await ask(t('delExp'), t('del'))) return;
       P.expenses = P.expenses.filter(x => x.id !== bt.dataset.rm);
