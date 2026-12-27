@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>การติดตามโครงการ by RDI@UDRU</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* plain variables + media query (works on older phones) */
+:root{color-scheme:light;--g:#1d6b34;--b:#1d5fa8;--o:#e8590c;--r:#c62828;--y:#b88a00;--t:#0f766e;--m:#9b1c3c;
+--plan:#1d5fa8;--act:#e8590c;--recv:#0f766e;
+--bg:#ffffff;--ink:#13201a;--mute:#5b6b62;--line:#dde5df;--soft:#f2f5f3;--gl:#d7ecd5;--bl:#dbe8f8;--rl:#fbdada;--yl:#fff1c2;--ol:#ffe4d1;
+--cg:#124a24;--cr:#a11d1d;--cy:#7a5b00;--cb:#174e8a;--acc:var(--g)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;
+--bg:#0f1714;--ink:#e8efe9;--mute:#9fb2a6;--line:#2a3832;--soft:#18231e;--gl:#1f3d27;--bl:#1b2c42;--rl:#43191a;--yl:#3a3010;--ol:#3f2414;
+--cg:#bfe7c5;--cr:#ffb4b4;--cy:#ffe08a;--cb:#b8d4f5}}
+body[data-page=home]{--acc:var(--g)}body[data-page=project]{--acc:var(--b)}body[data-page=reports]{--acc:var(--o)}
+body[data-page=money]{--acc:var(--t)}body[data-page=institute]{--acc:var(--m)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Anuphan,'Noto Sans Thai',Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0}
+h2{font-size:clamp(22px,3vw,28px);margin-bottom:12px}
+h3{font-size:18px;margin-bottom:8px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+input[aria-invalid=true]{border-color:var(--r);background:var(--rl)}
+textarea{min-height:76px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-weight:500;font-size:15px;margin-bottom:4px}
+button{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font-weight:500}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.warn{background:var(--r);border-color:var(--r);color:#fff}
+button.link{background:none;border:0;color:var(--acc);padding:8px 4px;text-decoration:underline}
+button.sq{padding:8px 12px;min-width:44px}
+button:disabled{opacity:.5;cursor:default}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+header{background:#10261a;color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding-block:12px}
+header h1{font-size:clamp(19px,3vw,24px);flex:1 1 200px}
+header .who{font-size:14px;opacity:.85;flex-basis:100%}
+header select{background:#ffffff14;border-color:#ffffff40;color:#fff;max-width:420px;flex:1 1 220px}
+header select option{color:#13201a;background:#fff}
+header button{background:#ffffff1a;border-color:#ffffff40;color:#fff}
+nav{background:#10261a;position:sticky;top:0;z-index:5;border-bottom:4px solid var(--acc)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#fff;text-decoration:none;padding:10px 14px;font-weight:600;border-radius:8px 8px 0 0;opacity:.8;margin-top:6px}
+nav a[data-t=home]{--c:var(--g)}nav a[data-t=project]{--c:var(--b)}nav a[data-t=reports]{--c:var(--o)}nav a[data-t=money]{--c:var(--t)}nav a[data-t=institute]{--c:var(--m)}
+nav a::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:8px}
+nav a.on{background:var(--acc);opacity:1}nav a.on::before{background:#fff}
+.band{background:var(--acc);color:#fff}
+.band .wrap{padding-block:18px 20px}
+.band h2{margin:0;color:#fff}.band p{margin:4px 0 0;opacity:.92;font-size:15px}
+main{padding-block:20px 80px}
+.muted{color:var(--mute)}.small{font-size:14px}
+.grid{display:grid;gap:12px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.big{font-size:clamp(34px,6vw,50px);font-weight:700;line-height:1.05}
+.hero{background:var(--acc);color:#fff;border:0}.hero .muted{color:#ffffffd0}
+.bar{height:10px;border-radius:6px;background:var(--soft);overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--g);border-radius:6px}
+.hero .bar{background:#ffffff33}.hero .bar i{background:#fff}
+.alerts{display:grid;gap:8px;margin-bottom:16px}
+.al{padding:10px 14px;border-radius:10px;background:var(--yl);border-left:6px solid var(--y)}
+.al.r{background:var(--rl);border-color:var(--r)}.al.ok{background:var(--gl);border-color:var(--g)}
+section{margin-top:28px}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.chip.g{background:var(--gl);color:var(--cg)}.chip.r{background:var(--rl);color:var(--cr)}.chip.y{background:var(--yl);color:var(--cy)}.chip.b{background:var(--bl);color:var(--cb)}
+/* countdown badge: colour by urgency */
+.cd{display:inline-flex;align-items:baseline;gap:4px;padding:4px 12px;border-radius:10px;color:#fff;font-weight:600;white-space:nowrap;font-size:14px}
+.cd b{font-size:22px;line-height:1}
+.cd.late{background:var(--r)}.cd.c1{background:#e8590c}.cd.c2{background:#f59f00;color:#2b1d00}.cd.c3{background:var(--b)}.cd.c4{background:var(--t)}.cd.done{background:var(--g)}.cd.inst{background:var(--bl);color:var(--cb)}
+/* timeline */
+.tl{border:1px solid var(--line);border-radius:12px;padding:12px 16px 16px;overflow:hidden}
+.tl .row{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:12px;align-items:center;padding:5px 0}
+.tl .grp{font-weight:700;padding:14px 0 4px;border-top:1px solid var(--line);margin-top:6px}
+.tl .lab{font-size:14px;line-height:1.35}
+.tr{position:relative;height:26px;background:var(--soft);border-radius:6px}
+.tr .now{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--r);z-index:2}
+.tr .b{position:absolute;top:4px;bottom:4px;border-radius:5px;min-width:6px;font-size:12px;line-height:18px;color:#fff;padding:0 4px;overflow:hidden;white-space:nowrap}
+.b.inst{background:var(--b)}.b.res{background:var(--o)}.b.late{background:var(--r)}.b.done{background:var(--g)}
+.b.plan{background:#9cc7a6}.b.plan i{position:absolute;inset:0 auto 0 0;background:var(--g)}
+.b.q1,.b.q2{background:var(--g)}.b.q3{background:var(--b)}.b.q4{background:var(--o)}.b.qwait{opacity:.35}
+.months{display:flex;background:none;font-size:13px;color:var(--mute)}
+.months span{border-left:1px solid var(--line);padding-left:3px;overflow:hidden;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:10px;color:var(--mute)}
+.legend b{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+/* flowchart */
+.phases{display:flex;overflow-x:auto;padding-bottom:6px}
+.ph{flex:1 0 120px;position:relative;padding:10px 18px 10px 26px;color:#fff;background:#8a9a90;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%,14px 50%);margin-right:-8px}
+.ph:first-child{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%);padding-left:14px}
+.ph b{display:block;font-size:15px}.ph span{font-size:13px;opacity:.95}
+.ph.done{background:var(--g)}.ph.now{background:var(--o)}.ph.late{background:var(--r)}.ph.wait{background:var(--soft);color:var(--ink)}
+.flow{display:grid;margin-top:16px}
+.fl{display:grid;grid-template-columns:104px 40px minmax(0,1fr);align-items:start}
+.fl .dt0{text-align:right;padding:14px 4px 0 0;font-weight:600;font-size:14px;line-height:1.3}
+.fl .dt0 span{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.fl .rail{position:relative;align-self:stretch;display:flex;justify-content:center}
+.fl .rail::before{content:"";position:absolute;top:0;bottom:0;width:3px;background:var(--line)}
+.node{position:relative;margin-top:10px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;background:#8a9a90;border:3px solid var(--bg)}
+.node.inst{background:var(--b)}.node.res{background:var(--o)}.node.done{background:var(--g)}.node.late{background:var(--r)}
+.fl .box{margin:4px 0 12px;border:1px solid var(--line);border-left:6px solid #8a9a90;border-radius:10px;padding:10px 14px;display:grid;gap:6px;background:var(--bg)}
+.fl .box.inst{border-left-color:var(--b);background:var(--soft)}.fl .box.res{border-left-color:var(--o)}.fl .box.done{border-left-color:var(--g)}.fl .box.late{border-left-color:var(--r);background:var(--rl)}
+.fl .top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+.today{display:grid;grid-template-columns:104px 40px minmax(0,1fr);align-items:center;margin:2px 0 6px}
+.today .rail{display:flex;justify-content:center}.today .rail i{width:14px;height:14px;background:var(--r);transform:rotate(45deg)}
+.today b{color:var(--r);text-align:right;padding-right:4px;font-size:14px}.today hr{border:0;border-top:2px dashed var(--r);margin:0}
+/* money */
+.inst3{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.inst3 .card{border-top:6px solid var(--g)}.inst3 .card:nth-child(2){border-top-color:var(--b)}.inst3 .card:nth-child(3){border-top-color:var(--o)}
+.cmp{display:grid;grid-template-columns:minmax(0,30%) minmax(0,1fr);gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.two{display:grid;gap:4px}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) 7.5em;gap:8px;align-items:center;font-size:14px}
+.ln span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.hb{height:14px;border-radius:4px;background:var(--soft);position:relative}.hb i{position:absolute;inset:0 auto 0 0;border-radius:4px}
+.hb.p i{background:var(--plan)}.hb.a i{background:var(--act)}.hb.a i.over{background:var(--r)}.hb.r i{background:var(--recv)}
+details summary{cursor:pointer;padding:6px 0;font-size:14px;color:var(--mute)}
+/* forms & lists */
+.form{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.full{grid-column:1/-1}
+.help{background:var(--bl);border-radius:10px;padding:12px 14px;font-size:15px}
+.rows{display:grid;gap:10px}
+.item{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));align-items:end}
+.item .wide{grid-column:span 2}
+.item .head{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
+.catbox{border:1px solid var(--line);border-left:6px solid var(--b);border-radius:12px;padding:12px 14px;margin-top:12px}
+.catbox>.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-weight:700;margin-bottom:4px}
+.bi{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) minmax(0,.9fr) auto;gap:8px;align-items:end;padding:8px 0;border-top:1px dashed var(--line)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.savebar{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 0;margin-top:20px;z-index:4}
+.dl{display:grid;gap:10px}
+.dli{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:6px}
+.dli .top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+.dt{position:relative;display:flex;gap:6px}
+.dt .dtp{position:absolute;right:0;bottom:0;width:44px;height:44px;opacity:0;pointer-events:none}
+.dt button{flex:none;padding:0;width:44px;display:grid;place-items:center}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px}
+.dot.l0{background:#2e9b4c}.dot.l1{background:#e0a800}.dot.l2{background:var(--r)}.dot.l-1{background:#8a9a90}
+.filters{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));margin:12px 0}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal.on{display:flex}
+.modal>div{background:var(--bg);width:min(760px,100%);max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:20px max(16px,3vw) 24px}
+@media(min-width:700px){.modal{align-items:center;padding:24px}.modal>div{border-radius:16px}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;z-index:30;display:none;max-width:92vw}
+#toast.bad{background:var(--r);color:#fff}
+.login{max-width:480px;margin:4vh auto;padding:20px}
+.empty{text-align:center;padding:40px 16px}
+.scroll{overflow-x:auto}
+ul.feat{margin:8px 0 0;padding-left:20px}ul.feat li{margin:4px 0}
+@media(max-width:640px){
+ .tl{padding:10px}.tl .row{grid-template-columns:1fr;gap:4px}.tl .row.mh{display:none}.tl .row.mh2{display:grid}
+ .cmp{grid-template-columns:1fr}.item .wide{grid-column:auto}
+ .bi{grid-template-columns:1fr 1fr auto}.bi>div:nth-child(2){grid-column:1/-1;order:-1}
+ .fl,.today{grid-template-columns:76px 30px minmax(0,1fr)}
+ header select{max-width:100%;flex-basis:100%}
+}
+@media(min-width:641px){.tl .row.mh2{display:none}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body data-page="home">
+<header><div class="wrap">
+  <h1 id="app-name">การติดตามโครงการ by RDI@UDRU</h1>
+  <select id="pick" aria-label="Project" hidden></select>
+  <button id="btn-new" hidden>+</button>
+  <button id="btn-lang" aria-label="Language">English</button>
+  <span class="who" id="who"></span>
+</div></header>
+<nav id="nav" hidden><div class="wrap" id="navw"></div></nav>
+<div class="band" id="band" hidden><div class="wrap"><h2 id="band-t"></h2><p id="band-s"></p></div></div>
+<main class="wrap" id="main"><p class="muted">กำลังโหลดข้อมูล… / Loading…</p></main>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div id="modal-body"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+/* Local preview only: stands in for google.script.run with sample data kept in this browser.
+   Not uploaded to Apps Script. Sample login is admin-capable; PIN = 123456 */
+(function () {
+  var ME = 'researcher@example.ac.th';
+  var d = new Date(), today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  var cats = function (a) { return ['ค่าตอบแทน', 'ค่าจ้าง', 'ค่าใช้สอย', 'ค่าวัสดุ', 'ค่าธรรมเนียมตีพิมพ์/อื่น ๆ'].map(function (c, i) { return { cat: c, amount: a[i] }; }); };
+  var SAMPLE = [
+    { id: 'p1', ownerEmail: ME, title: 'แพลตฟอร์มสนับสนุนการตัดสินใจทางการเงินสำหรับวิสาหกิจชุมชน (ตัวอย่าง)', lead: 'อาจารย์ตัวอย่าง ใจดี', faculty: 'คณะวิทยาการจัดการ',
+      phone: '081-555-0101', email: ME, source: 'กองทุนวิจัย', contractNo: 'กว.69/012', start: '2026-08-01', end: '2027-07-31', budget: 150000,
+      budgetPlan: cats([30000, 24000, 54000, 27000, 15000]),
+      activities: [
+        { id: 'a1', name: 'ทบทวนวรรณกรรมและออกแบบเครื่องมือ', startMonth: 1, endMonth: 2, progress: 100 },
+        { id: 'a2', name: 'เก็บข้อมูลภาคสนามกับวิสาหกิจชุมชน', startMonth: 3, endMonth: 5, progress: 50 },
+        { id: 'a3', name: 'พัฒนาต้นแบบแพลตฟอร์ม', startMonth: 4, endMonth: 8, progress: 15 },
+        { id: 'a4', name: 'ทดลองใช้และประเมินผล', startMonth: 8, endMonth: 10, progress: 0 },
+        { id: 'a5', name: 'เขียนบทความและรายงานฉบับสมบูรณ์', startMonth: 10, endMonth: 12, progress: 0 }],
+      outputs: [
+        { id: 'o1', type: 'บทความวิจัยตีพิมพ์', target: 'บทความในวารสาร TCI กลุ่ม 1 จำนวน 1 เรื่อง', dueDate: '2027-07-15', status: 'ยังไม่เริ่ม' },
+        { id: 'o2', type: 'การนำไปใช้ประโยชน์ (Outcome)', target: 'วิสาหกิจชุมชน 3 แห่งใช้แพลตฟอร์มวางแผนการเงิน', dueDate: '2027-06-30', status: 'กำลังดำเนินการ' }],
+      reports: { 1: { submittedAt: '2026-11-10', summary: 'ทบทวนวรรณกรรมเสร็จ ออกแบบแบบสอบถามแล้ว', problems: '', next: 'ลงพื้นที่เก็บข้อมูล', acts: {} } },
+      done: { contract: '2026-08-05' }, installments: [{ receivedAt: '2026-08-20', amount: 105000 }, {}, {}],
+      expenses: [{ id: 'e1', date: '2026-09-10', cat: 'ค่าใช้สอย', item: 'ค่าเดินทางลงพื้นที่ครั้งที่ 1', amount: 12500 },
+        { id: 'e2', date: '2026-10-02', cat: 'ค่าวัสดุ', item: 'วัสดุสำนักงานและเอกสาร', amount: 8400 },
+        { id: 'e3', date: '2026-11-20', cat: 'ค่าตอบแทน', item: 'ค่าตอบแทนผู้ให้ข้อมูล', amount: 15000 }] },
+    { id: 'p2', ownerEmail: 'b@example.ac.th', title: 'การพัฒนาผลิตภัณฑ์ข้าวเพื่อสุขภาพ (ตัวอย่าง)', lead: 'ผศ.ตัวอย่าง ข้าวหอม', faculty: 'คณะเทคโนโลยีการเกษตร', phone: '081-555-0102',
+      source: 'ทุน FF (Fundamental Fund)', start: '2026-10-01', end: '2027-09-30', budget: 300000, budgetPlan: cats([60000, 40000, 120000, 70000, 10000]),
+      activities: [{ id: 'b1', name: 'ศึกษาสูตรผลิตภัณฑ์', startMonth: 1, endMonth: 4, progress: 40 }], outputs: [], reports: {}, done: { contract: '2026-10-06' },
+      installments: [{ receivedAt: '2026-10-25' }, {}, {}], expenses: [] },
+    { id: 'p3', ownerEmail: 'c@example.ac.th', title: 'การจัดการท่องเที่ยวชุมชนเชิงวัฒนธรรม (ตัวอย่าง)', lead: 'ดร.ตัวอย่าง เดินทาง', faculty: 'คณะมนุษยศาสตร์และสังคมศาสตร์', phone: '081-555-0103',
+      source: 'กองทุนวิจัย', start: '2026-08-01', end: '2027-07-31', budget: 120000, budgetPlan: cats([20000, 20000, 50000, 25000, 5000]),
+      activities: [{ id: 'c1', name: 'สำรวจพื้นที่', startMonth: 1, endMonth: 3, progress: 30 }, { id: 'c2', name: 'จัดเวทีชุมชน', startMonth: 3, endMonth: 6, progress: 0 }],
+      outputs: [], reports: {}, done: {}, installments: [{}, {}, {}], expenses: [{ id: 'x', date: '2026-09-01', cat: 'ค่าใช้สอย', item: 'ค่าเดินทาง', amount: 56000 }] },
+    { id: 'p4', ownerEmail: 'd@example.ac.th', title: 'ระบบบัญชีสำหรับสหกรณ์การเกษตร (ตัวอย่าง)', lead: 'อาจารย์ตัวอย่าง บัญชี', faculty: 'คณะวิทยาการจัดการ', phone: '081-555-0104',
+      source: 'กองทุนวิจัย', start: '2025-08-01', end: '2026-07-31', budget: 100000, budgetPlan: [], activities: [], outputs: [], reports: {}, done: { contract: '2025-08-05', close: '2026-08-25' },
+      installments: [{}, {}, {}], expenses: [] }
+  ];
+  var DB;
+  try { DB = JSON.parse(localStorage.getItem('rt-mock') || 'null'); } catch (e) {}
+  if (!DB) DB = { projects: SAMPLE, followUps: [{ at: '2026-12-10 10:30', projectId: 'p3', staff: 'staff@example.ac.th', note: 'โทรแล้ว ยังไม่รับสาย' }] };
+  function persist() { try { localStorage.setItem('rt-mock', JSON.stringify(DB)); } catch (e) {} }
+  function api(req) {
+    var a = req.auth || {};
+    switch (req.action) {
+      case 'whoami': return { email: ME, mode: 'google', isAdmin: true, demo: true, appName: 'การติดตามโครงการ by RDI@UDRU', grace: 15, today: today };
+      case 'requestKey': return { sent: true };
+      case 'listMine': return DB.projects.filter(function (p) { return p.ownerEmail === ME; });
+      case 'save': var p = req.project; if (!p.id) p.id = 'p' + Date.now(); p.ownerEmail = ME;
+        var i = DB.projects.findIndex(function (x) { return x.id === p.id; }); if (i >= 0) DB.projects[i] = p; else DB.projects.push(p); persist(); return p;
+      case 'remove': DB.projects = DB.projects.filter(function (x) { return x.id !== req.id; }); persist(); return { removed: true };
+      case 'admin': if (a.pin !== '123456') throw new Error('PIN'); return { projects: DB.projects, followUps: DB.followUps, staff: ME };
+      case 'followUp': if (a.pin !== '123456') throw new Error('PIN'); var f = { at: today + ' 09:00', projectId: req.projectId, staff: ME, note: req.note }; DB.followUps.push(f); persist(); return f;
+    }
+    throw new Error('unknown action');
+  }
+  function runner(ok, bad) {
+    return {
+      withSuccessHandler: function (f) { return runner(f, bad); },
+      withFailureHandler: function (f) { return runner(ok, f); },
+      api: function (req) {
+        setTimeout(function () {
+          try { var out = JSON.parse(JSON.stringify(api(JSON.parse(JSON.stringify(req))))); ok && ok({ ok: true, data: out }); }
+          catch (e) { ok && ok({ ok: false, error: e.message }); }
+        }, 150);
+      }
+    };
+  }
+  window.google = { script: { get run() { return runner(); } } };
+})();
+
+</script>
+<script>
+/* ===== Shared logic: used by both the server (Code.gs, via new Function) and the browser (Index.html).
+   Pure JavaScript only — no Apps Script or DOM APIs here. Dates are stored as 'YYYY-MM-DD' strings.
+   Text that users see comes in two languages: { th: '...', en: '...' }. ===== */
+var RT = (function () {
+  var MON = {
+    th: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'],
+    en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  };
+  function L(o, lang) { return o == null ? '' : typeof o === 'string' ? o : (o[lang || 'th'] || o.th); }
+  function fill(s, v) { return String(s).replace(/\{(\w+)\}/g, function (_, k) { return v[k] == null ? '' : v[k]; }); }
+
+  /* ---------- dates ---------- */
+  function parse(s) { if (!s) return null; var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function fmt(d) { return d ? d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) : ''; }
+  function addDays(s, n) { var d = parse(s); d.setDate(d.getDate() + n); return fmt(d); }
+  function addMonths(s, n) { // clamped to the last day of the target month
+    var d = parse(s), y = d.getFullYear(), m = d.getMonth() + n, last = new Date(y, m + 1, 0).getDate();
+    return fmt(new Date(y, m, Math.min(d.getDate(), last)));
+  }
+  function diff(a, b) { return Math.round((parse(b) - parse(a)) / 864e5); }
+  // display date: th → "1 ส.ค. 69" (long: 2569), en → "1 Aug 2026"
+  function date(s, lang, long) {
+    var d = parse(s); if (!d) return '-';
+    if (lang === 'en') return d.getDate() + ' ' + MON.en[d.getMonth()] + ' ' + d.getFullYear();
+    return d.getDate() + ' ' + MON.th[d.getMonth()] + ' ' + String(d.getFullYear() + 543).slice(long ? 0 : 2);
+  }
+  function monthName(s, lang) { var d = parse(s); return MON[lang === 'en' ? 'en' : 'th'][d.getMonth()]; }
+  // dd/mm/yyyy for inputs: Thai shows the Buddhist year, English the Christian year
+  function dmy(s, lang) { var d = parse(s); if (!d) return ''; return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + (d.getFullYear() + (lang === 'en' ? 0 : 543)); }
+  function parseDmy(v) {
+    var m = String(v || '').trim().match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);
+    if (!m) return '';
+    var y = +m[3]; if (y > 2400) y -= 543;
+    var d = new Date(y, +m[2] - 1, +m[1]);
+    return d.getMonth() === +m[2] - 1 && d.getDate() === +m[1] ? fmt(d) : '';
+  }
+  function money(n) { return (Math.round((+n || 0) * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+  /* ---------- currency (per project; THB by default) ---------- */
+  var CURRENCIES = [
+    { key: 'THB', th: 'บาท', en: 'THB', sym: '฿' },
+    { key: 'USD', th: 'ดอลลาร์สหรัฐ', en: 'USD', sym: '$' }];
+  function currency(p) { return byKey(CURRENCIES, p && p.currency) || CURRENCIES[0]; }
+  function unit(p, lang) { return L(currency(p), lang); }
+
+  /* ---------- funding sources ---------- */
+  var SOURCES = [
+    // equip: whether the funder allows an equipment (investment) budget
+    { key: 'fund', th: 'กองทุนวิจัย', en: 'University Research Fund', sys: 'ORIIS', equip: false },
+    { key: 'ff', th: 'ทุน FF (Fundamental Fund)', en: 'Fundamental Fund (FF)', sys: 'NRIIS', equip: false },
+    { key: 'other', th: 'ทุนอื่น ๆ', en: 'Other funding', sys: '', equip: true }
+  ];
+  function source(p) { return SOURCES.filter(function (s) { return s.key === p.source; })[0] || SOURCES[2]; }
+  function sourceName(p, lang) { return p.source === 'other' && p.sourceOther ? p.sourceOther : L(source(p), lang); }
+  function equipAllowed(p) { return !!source(p).equip; }
+  function sys(p, lang) { return source(p).sys || p.reportSystem || (lang === 'en' ? "the funder's system" : 'ระบบของแหล่งทุน'); }
+
+  /* ---------- institute milestones (from the institute's 4-quarter timeline) ----------
+     Offsets: [base, months, days] where base S = project start, E = project end.
+     who: 'inst' = done by the institute (information), 'res' = researcher acts and ticks it. */
+  var MILESTONES = [
+    { key: 'brief', who: 'inst', from: ['S', 0, -1], to: ['S', 0, -1],
+      th: 'ประชุมชี้แจงการจัดทำสัญญาและการบริหารงานโครงการวิจัย', en: 'Briefing on the grant contract and project management' },
+    { key: 'contract', who: 'res', from: ['S', 0, 0], to: ['S', 0, 6],
+      th: 'จัดทำสัญญาทุน และเสนอผู้ที่เกี่ยวข้องลงนาม', en: 'Prepare the grant contract and have it signed' },
+    { key: 'notify6', who: 'inst', from: ['S', 4, 0], to: ['S', 4, 29],
+      th: 'สถาบันวิจัยฯ แจ้งให้นำส่งรายงานความก้าวหน้ารอบ 6 เดือน', en: 'Institute calls for the 6-month progress report' },
+    { key: 'report6', who: 'res', from: ['S', 6, 0], to: ['S', 6, 14],
+      th: 'นำส่งเล่มรายงานความก้าวหน้ารอบ 6 เดือน มายังสถาบันวิจัยฯ', en: 'Submit the 6-month progress report to the Institute' },
+    { key: 'sys6', who: 'res', from: ['S', 7, 0], to: ['S', 8, -1],
+      th: 'นำเข้ารายงานความก้าวหน้ารอบ 6 เดือน ในระบบ {sys}', en: 'Enter the 6-month progress report into {sys}' },
+    { key: 'notifyF', who: 'inst', from: ['S', 10, 0], to: ['S', 11, -1],
+      th: 'สถาบันวิจัยฯ แจ้งให้นำส่งร่างรายงานวิจัยฉบับสมบูรณ์', en: 'Institute calls for the draft final report' },
+    { key: 'draft', who: 'res', from: ['S', 10, 0], to: ['E', 0, 0],
+      th: 'นำส่งร่างรายงานวิจัยฉบับสมบูรณ์ มายังสถาบันวิจัยฯ', en: 'Submit the draft final report to the Institute' },
+    // closing: draft → peer review by experts → researcher revises → final report → closure
+    { key: 'review', who: 'inst', from: ['E', 0, 1], to: ['E', 1, 0],
+      th: 'สถาบันวิจัยฯ ส่งร่างรายงานให้ผู้ทรงคุณวุฒิอ่านและให้ข้อเสนอแนะ แล้วแจ้งผลกลับนักวิจัย', en: 'Institute sends the draft to expert reviewers and returns their comments' },
+    { key: 'revise', who: 'res', from: ['E', 1, 1], to: ['E', 2, 0],
+      th: 'แก้ไขรายงานตามข้อเสนอแนะของผู้ทรงคุณวุฒิ', en: 'Revise the report following the reviewers\' comments' },
+    { key: 'final', who: 'res', from: ['E', 1, 1], to: ['E', 2, 15],
+      th: 'นำส่งเล่มรายงานวิจัยฉบับสมบูรณ์ (ฉบับแก้ไข) มายังสถาบันวิจัยฯ', en: 'Submit the revised final report to the Institute' },
+    { key: 'close', who: 'res', from: ['E', 2, 1], to: ['E', 3, 0],
+      th: 'ยื่นคำขอปิดโครงการในระบบ {sys}', en: 'Request project closure in {sys}' }
+  ];
+
+  // default split; each project may set its own % (p.instPct), e.g. when a funder pays differently
+  var INSTALLMENTS = [
+    { n: 1, pct: 70, after: 'contract', th: 'หลังลงนามสัญญาทุน', en: 'After the contract is signed' },
+    { n: 2, pct: 20, after: 'report6', th: 'หลังส่งรายงานความก้าวหน้ารอบ 6 เดือน', en: 'After the 6-month progress report' },
+    { n: 3, pct: 10, after: 'close', th: 'หลังส่งเล่มฉบับสมบูรณ์และปิดโครงการ', en: 'After the final report and project closure' }
+  ];
+
+  /* ---------- budget categories (Ministry of Finance budget classification, as in the FF budget form) ---------- */
+  var GROUPS = { op: { th: 'งบดำเนินงาน', en: 'Operating budget' }, inv: { th: 'งบลงทุน', en: 'Investment budget' } };
+  var CATS = [
+    { key: 'wage', group: 'op', no: '1', th: 'ค่าจ้าง', en: 'Wages', subs: [
+      { th: 'ค่าตอบแทนนักวิจัยร่วมโครงการ', en: 'Co-researcher remuneration' },
+      { th: 'ค่าจ้างผู้ช่วยวิจัย', en: 'Research assistant wages' },
+      { th: 'ค่าจ้างที่ปรึกษา', en: 'Consultant fees' }] },
+    { key: 'use', group: 'op', no: '2', th: 'ค่าใช้สอย', en: 'Operating expenses', subs: [
+      { th: '2.1 ค่าตอบแทนปฏิบัติงานนอกเวลาราชการ', en: '2.1 Overtime pay' },
+      { th: '2.2 ค่าตอบแทนบุคคล (ผู้ให้ข้อมูล กรรมการ ฯลฯ)', en: '2.2 Personal remuneration (informants, committee, etc.)' },
+      { th: '2.3 ค่าเช่า', en: '2.3 Rental' },
+      { th: '2.4 ค่าใช้จ่ายในการเดินทางไปราชการ', en: '2.4 Official travel' },
+      { th: '2.5 ค่าจ้างเหมา / ค่าตรวจวิเคราะห์', en: '2.5 Outsourcing / laboratory analysis' },
+      { th: '2.6 ค่าใช้จ่ายในการประชุมและฝึกอบรม', en: '2.6 Meetings and training' },
+      { th: '2.7 ค่าลงทะเบียน / ค่าธรรมเนียม (รวม Page Charge)', en: '2.7 Registration / fees (incl. page charge)' },
+      { th: '2.8 ค่าโฆษณาและเผยแพร่', en: '2.8 Publicity and dissemination' }] },
+    { key: 'mat', group: 'op', no: '3', th: 'ค่าวัสดุ', en: 'Materials', subs: [
+      { th: '3.1 ค่าวัสดุการเกษตร', en: '3.1 Agricultural materials' },
+      { th: '3.2 ค่าวัสดุวิทยาศาสตร์และการแพทย์', en: '3.2 Scientific and medical materials' },
+      { th: '3.3 ค่าวัสดุไฟฟ้าและวิทยุ', en: '3.3 Electrical materials' },
+      { th: '3.4 ค่าวัสดุก่อสร้างเพื่อสร้างต้นแบบ', en: '3.4 Construction materials for prototypes' },
+      { th: '3.5 ค่าวัสดุงานบ้านงานครัว', en: '3.5 Household materials' },
+      { th: '3.6 ค่าวัสดุโฆษณาและเผยแพร่', en: '3.6 Publicity materials' },
+      { th: '3.7 ค่าวัสดุเชื้อเพลิงและหล่อลื่น', en: '3.7 Fuel and lubricants' },
+      { th: '3.8 ค่าวัสดุสำนักงาน', en: '3.8 Office supplies' },
+      { th: '3.9 ค่าวัสดุคอมพิวเตอร์', en: '3.9 Computer supplies' }] },
+    { key: 'equip', group: 'inv', no: '4', th: 'ค่าครุภัณฑ์', en: 'Equipment', subs: [
+      { th: 'ครุภัณฑ์ที่ใช้ในงานวิจัย', en: 'Research equipment' }] }
+  ];
+  var EQUIP_MAX_PCT = 20; // where allowed (other funders), equipment may not exceed 20% of the project budget
+  function cats(p) { return equipAllowed(p) ? CATS : CATS.filter(function (c) { return c.key !== 'equip'; }); }
+  // instalments of this project, with its own % if set
+  function installments(p) {
+    var pct = p && p.instPct;
+    return INSTALLMENTS.map(function (t, i) { var o = {}; for (var k in t) o[k] = t[k]; if (pct && pct[i] !== '' && pct[i] != null) o.pct = +pct[i]; return o; });
+  }
+
+  var OUTPUT_TYPES = [
+    { key: 'article', th: 'บทความวิจัยตีพิมพ์', en: 'Published research article' },
+    { key: 'present', th: 'นำเสนอในการประชุมวิชาการ', en: 'Conference presentation' },
+    { key: 'ip', th: 'ทรัพย์สินทางปัญญา', en: 'Intellectual property' },
+    { key: 'proto', th: 'ต้นแบบ/นวัตกรรม', en: 'Prototype / innovation' },
+    { key: 'use', th: 'การนำไปใช้ประโยชน์ (Outcome)', en: 'Utilisation (Outcome)' },
+    { key: 'other', th: 'อื่น ๆ', en: 'Other' }];
+  var OUTPUT_STATUS = [
+    { key: 'todo', th: 'ยังไม่เริ่ม', en: 'Not started' },
+    { key: 'doing', th: 'กำลังดำเนินการ', en: 'In progress' },
+    { key: 'sent', th: 'ส่งแล้ว/รอผล', en: 'Submitted / awaiting' },
+    { key: 'accepted', th: 'ตอบรับแล้ว', en: 'Accepted' },
+    { key: 'done', th: 'สำเร็จ', en: 'Achieved' }];
+  // expected result of an activity
+  var RESULTS = [
+    { key: 'report', th: 'งานวิจัยฉบับสมบูรณ์', en: 'Full research report' },
+    { key: 'article', th: 'บทความวิจัย', en: 'Research article' },
+    { key: 'platform', th: 'แพลตฟอร์ม', en: 'Platform' },
+    { key: 'app', th: 'Application', en: 'Application' },
+    { key: 'creative', th: 'งานสร้างสรรค์', en: 'Creative work' },
+    { key: 'other', th: 'อื่น ๆ (ระบุ)', en: 'Other (specify)' }];
+  function byKey(list, k) { return list.filter(function (x) { return x.key === k; })[0]; }
+
+  /* ---------- bring older saved data up to the current shape ---------- */
+  function normalize(p) {
+    p = p || {};
+    if (p.source && !byKey(SOURCES, p.source)) {
+      var s = String(p.source);
+      p.sourceOther = p.sourceOther || (/กองทุนวิจัย|FF/.test(s) ? '' : s);
+      p.source = s.indexOf('กองทุนวิจัย') >= 0 ? 'fund' : s.indexOf('FF') >= 0 ? 'ff' : 'other';
+    }
+    if (!p.source) p.source = 'fund';
+    p.done = p.done || {};
+    if (p.done.close && !p.done.final) { p.done.revise = p.done.revise || p.done.close; p.done.final = p.done.close; } // closed before the review steps existed
+    if (!byKey(CURRENCIES, p.currency)) p.currency = 'THB';
+    if (!Array.isArray(p.instPct) || p.instPct.length !== INSTALLMENTS.length) p.instPct = INSTALLMENTS.map(function (t) { return t.pct; });
+    if (p.done.oriis6 && !p.done.sys6) { p.done.sys6 = p.done.oriis6; delete p.done.oriis6; }
+    p.reports = p.reports || {}; p.installments = p.installments || [{}, {}, {}];
+    p.activities = p.activities || []; p.outputs = p.outputs || []; p.expenses = p.expenses || [];
+    var plan = p.budgetPlan || [];
+    if (plan.length && !plan[0].items) { // old flat list {cat, amount}
+      var items = []; plan.forEach(function (r, i) { if (+r.amount) items.push({ id: 'm' + i, cat: guessCat(r.cat), sub: 0, name: r.cat, amount: +r.amount }); });
+      plan = { items: items };
+    }
+    p.budgetPlan = Array.isArray(plan) ? { items: [] } : plan;
+    p.budgetPlan.items = p.budgetPlan.items || [];
+    p.expenses.forEach(function (e) { if (e.cat && !byKey(CATS, e.cat)) e.cat = guessCat(e.cat); });
+    p.outputs.forEach(function (o) {
+      if (o.type && !byKey(OUTPUT_TYPES, o.type)) o.type = (OUTPUT_TYPES.filter(function (x) { return x.th === o.type; })[0] || OUTPUT_TYPES[5]).key;
+      if (o.status && !byKey(OUTPUT_STATUS, o.status)) o.status = (OUTPUT_STATUS.filter(function (x) { return x.th === o.status; })[0] || OUTPUT_STATUS[0]).key;
+    });
+    return p;
+  }
+  function guessCat(name) {
+    name = String(name || '');
+    if (/จ้าง|ตอบแทน/.test(name) && !/เหมา/.test(name)) return /ตอบแทน/.test(name) ? 'use' : 'wage';
+    if (/วัสดุ/.test(name)) return 'mat';
+    if (/ครุภัณฑ์/.test(name)) return 'equip';
+    return 'use';
+  }
+
+  function at(p, spec) { return addDays(addMonths(spec[0] === 'S' ? p.start : p.end, spec[1]), spec[2]); }
+  function defaultEnd(start) { return addDays(addMonths(start, 12), -1); }
+  function months(p) {
+    var s = parse(p.start), e = parse(addDays(p.end, 1));
+    var m = (e.getFullYear() - s.getFullYear()) * 12 + e.getMonth() - s.getMonth() + (e.getDate() > s.getDate() ? 1 : 0);
+    return Math.max(1, m);
+  }
+  // Progress report every 3 months; due within `grace` days after each period ends
+  function quarters(p, grace) {
+    grace = grace || 15;
+    var n = Math.ceil(months(p) / 3), out = [];
+    for (var k = 1; k <= n; k++) {
+      var pend = addDays(addMonths(p.start, 3 * k), -1); if (pend > p.end) pend = p.end;
+      out.push({ q: k, from: k === 1 ? p.start : addMonths(p.start, 3 * (k - 1)), periodEnd: pend, dueFrom: addDays(pend, 1), due: addDays(pend, grace) });
+    }
+    return out;
+  }
+
+  // Every dated item, in date order
+  function deadlines(p, grace, lang) {
+    var list = [];
+    quarters(p, grace).forEach(function (q) {
+      var r = p.reports[q.q];
+      list.push({ key: 'q' + q.q, kind: 'quarter', q: q.q, who: 'res',
+        label: lang === 'en' ? 'Quarter ' + q.q + ' progress report (month ' + q.q * 3 + ')' : 'รายงานความก้าวหน้าไตรมาสที่ ' + q.q + ' (ครบ ' + q.q * 3 + ' เดือน)',
+        from: q.dueFrom, to: q.due, periodFrom: q.from, periodEnd: q.periodEnd, done: !!(r && r.submittedAt), doneAt: r && r.submittedAt });
+    });
+    MILESTONES.forEach(function (m) {
+      var done = p.done[m.key];
+      list.push({ key: m.key, kind: 'milestone', who: m.who, label: fill(L(m, lang), { sys: sys(p, lang) }),
+        from: at(p, m.from), to: at(p, m.to), done: m.who === 'inst' ? null : !!done, doneAt: done || '' });
+    });
+    list.sort(function (a, b) { return a.to < b.to ? -1 : a.to > b.to ? 1 : (a.kind === 'quarter' ? -1 : 1); });
+    return list;
+  }
+
+  function progress(p, today) {
+    var acts = p.activities;
+    if (!acts.length) return { plan: null, actual: null };
+    var el = Math.max(0, diff(p.start, today)) / 30.44, plan = 0, act = 0;
+    acts.forEach(function (a) {
+      var s = (+a.startMonth || 1) - 1, e = +a.endMonth || s + 1, len = Math.max(1, e - s);
+      plan += Math.min(1, Math.max(0, (el - s) / len));
+      act += Math.min(100, Math.max(0, +a.progress || 0)) / 100;
+    });
+    return { plan: Math.round(plan / acts.length * 100), actual: Math.round(act / acts.length * 100) };
+  }
+
+  function budget(p) {
+    var items = p.budgetPlan.items, exp = p.expenses, inst = p.installments;
+    var planSum = items.reduce(function (s, r) { return s + (+r.amount || 0); }, 0);
+    var total = +p.budget || planSum;
+    var cats = CATS.map(function (c) {
+      var its = items.filter(function (r) { return r.cat === c.key; }).map(function (r) {
+        var used = exp.filter(function (e) { return e.itemId === r.id; }).reduce(function (s, e) { return s + (+e.amount || 0); }, 0);
+        return { id: r.id, name: r.name, sub: r.sub, plan: +r.amount || 0, used: used, over: used > (+r.amount || 0) };
+      });
+      var plan = its.reduce(function (s, r) { return s + r.plan; }, 0);
+      var used = exp.filter(function (e) { return e.cat === c.key; }).reduce(function (s, e) { return s + (+e.amount || 0); }, 0);
+      return { key: c.key, cat: c, items: its, plan: plan, used: used, over: used > plan };
+    });
+    var spent = exp.reduce(function (s, e) { return s + (+e.amount || 0); }, 0);
+    var received = installments(p).reduce(function (s, t) { var r = inst[t.n - 1] || {}; return s + (r.receivedAt ? (+r.amount || total * t.pct / 100) : 0); }, 0);
+    var equip = cats.filter(function (c) { return c.key === 'equip'; })[0].plan;
+    return { total: total, planSum: planSum, spent: spent, received: received, cats: cats,
+      overCats: cats.filter(function (c) { return c.over; }), equipPct: total ? equip / total * 100 : 0, equipPlan: equip, equipAllowed: equipAllowed(p) };
+  }
+
+  var MSG = {
+    th: { late: 'เลยกำหนด {n} วัน: {l}', soon: 'อีก {n} วัน: {l}', behind: 'งานช้ากว่าแผน (แผน {p}% ทำได้ {a}%)',
+      over: 'ใช้งบหมวด{c} เกินแผน {m} {u}', equip: 'ค่าครุภัณฑ์ {p}% เกินเพดาน 20% ของงบโครงการ', noEquip: '{s} ไม่อนุญาตให้ตั้งงบค่าครุภัณฑ์ กรุณาย้ายรายการไปหมวดอื่น', outLate: 'Output เลยวันเป้าหมาย: {t}' },
+    en: { late: '{n} days overdue: {l}', soon: 'Due in {n} days: {l}', behind: 'Behind plan (plan {p}%, actual {a}%)',
+      over: '{c} over plan by {m} {u}', equip: 'Equipment is {p}% of budget, above the 20% ceiling', noEquip: '{s} does not allow an equipment budget; move those items to another category', outLate: 'Output past its target date: {t}' }
+  };
+  /* Overall status on `today`.
+     level 2 (red): a researcher deadline passed without being done, or a budget category is over plan
+     level 1 (yellow): due within 14 days, >10 points behind plan, equipment >20%, or an output past its target
+     level 0 (green): on track; level -1: project closed */
+  function status(p, today, grace, lang) {
+    lang = lang || 'th';
+    var M = MSG[lang] || MSG.th, issues = [], level = 0, next = null;
+    deadlines(p, grace, lang).forEach(function (d) {
+      if (d.who === 'inst' || d.done) return;
+      var left = diff(today, d.to);
+      if (left < 0) { level = 2; issues.push({ lv: 2, key: d.key, t: fill(M.late, { n: -left, l: d.label }) }); }
+      else {
+        if (!next) next = { key: d.key, label: d.label, from: d.from, to: d.to, left: left };
+        if (left <= 14) { level = Math.max(level, 1); issues.push({ lv: 1, key: d.key, t: fill(M.soon, { n: left, l: d.label }) }); }
+      }
+    });
+    var pr = progress(p, today);
+    if (pr.plan !== null && pr.actual < pr.plan - 10) { level = Math.max(level, 1); issues.push({ lv: 1, t: fill(M.behind, { p: pr.plan, a: pr.actual }) }); }
+    var b = budget(p);
+    b.overCats.forEach(function (c) { level = 2; issues.push({ lv: 2, t: fill(M.over, { c: L(c.cat, lang), m: money(c.used - c.plan), u: unit(p, lang) }) }); });
+    if (!b.equipAllowed && b.equipPlan > 0) { level = Math.max(level, 1); issues.push({ lv: 1, t: fill(M.noEquip, { s: L(source(p), lang) }) }); }
+    else if (b.equipPct > EQUIP_MAX_PCT) { level = Math.max(level, 1); issues.push({ lv: 1, t: fill(M.equip, { p: Math.round(b.equipPct) }) }); }
+    p.outputs.forEach(function (o) {
+      if (o.dueDate && o.status !== 'done' && diff(today, o.dueDate) < 0) { level = Math.max(level, 1); issues.push({ lv: 1, t: fill(M.outLate, { t: o.target || L(byKey(OUTPUT_TYPES, o.type), lang) }) }); }
+    });
+    var closed = !!p.done.close;
+    return { level: closed ? -1 : level, issues: closed ? [] : issues, next: closed ? null : next, plan: pr.plan, actual: pr.actual,
+      daysLeft: diff(today, p.end), totalDays: diff(p.start, p.end) + 1, budget: b, closed: closed };
+  }
+
+  return { L: L, fill: fill, parse: parse, fmt: fmt, addDays: addDays, addMonths: addMonths, diff: diff, date: date, monthName: monthName,
+    dmy: dmy, parseDmy: parseDmy, money: money, CURRENCIES: CURRENCIES, currency: currency, unit: unit,
+    SOURCES: SOURCES, source: source, sourceName: sourceName, sys: sys, equipAllowed: equipAllowed, cats: cats, installments: installments,
+    MILESTONES: MILESTONES, INSTALLMENTS: INSTALLMENTS, GROUPS: GROUPS, CATS: CATS, EQUIP_MAX_PCT: EQUIP_MAX_PCT,
+    OUTPUT_TYPES: OUTPUT_TYPES, OUTPUT_STATUS: OUTPUT_STATUS, RESULTS: RESULTS, byKey: byKey, normalize: normalize,
+    at: at, defaultEnd: defaultEnd, months: months, quarters: quarters, deadlines: deadlines, progress: progress, budget: budget, status: status };
+})();
+
+</script>
+<script>
+{
+/* ---------- text in two languages: [Thai, English] ---------- */
+const TX = {
+  app: ['การติดตามโครงการ by RDI@UDRU', 'Project Tracker by RDI@UDRU'],
+  lang: ['English', 'ภาษาไทย'],
+  newP: ['+ โครงการใหม่', '+ New project'],
+  logout: ['ออกจากระบบ', 'Sign out'],
+  tabs: [['หน้าแรก', 'ข้อมูลโครงการ', 'รายงานทุก 3 เดือน', 'การเงิน', 'สถาบันวิจัย'], ['Home', 'Project details', 'Reports every 3 months', 'Finance', 'Institute']],
+  bandS: [['Timeline 12 เดือน เวลาที่เหลือ และการเบิกจ่าย', 'กรอกตามข้อเสนอโครงการหรือเอกสารแนบท้ายสัญญา', 'ขั้นตอนทั้งหมดเรียงตามวันเป็น Flowchart พร้อมส่งรายงานทุก 3 เดือน', 'งบประมาณเทียบกับการเบิกจ่ายจริง', 'สำหรับเจ้าหน้าที่และผู้บริหารฝ่ายวิจัยที่ได้รับสิทธิ์'],
+    ['12-month timeline, time left and spending', 'Fill in from your proposal or the contract annex', 'Every step in date order as a flowchart, with the report every 3 months', 'Budget compared with actual spending', 'For authorised research staff and executives']],
+  connErr: ['เชื่อมต่อระบบไม่ได้: ', 'Cannot connect: '],
+  login: ['เข้าสู่ระบบ', 'Sign in'],
+  loginHelp: ['กรอกอีเมลที่ใช้ติดต่อกับสถาบันวิจัยฯ แล้วกด "ส่งรหัสเข้าใช้" ระบบจะส่งรหัส 8 ตัวไปที่อีเมลนั้น ใช้รหัสเดิมได้ตลอด', 'Enter the e-mail you use with the Institute and press "Send access code". An 8-character code will be e-mailed to you; it can be used again later.'],
+  email: ['อีเมล', 'E-mail'], sendKey: ['ส่งรหัสเข้าใช้ไปที่อีเมล', 'Send access code to my e-mail'], key: ['รหัสเข้าใช้', 'Access code'],
+  keySent: ['ส่งรหัสไปที่ {e} แล้ว กรุณาตรวจกล่องจดหมาย', 'Code sent to {e}. Please check your inbox.'], badLogin: ['อีเมลหรือรหัสไม่ถูกต้อง', 'Wrong e-mail or code'],
+  badPin: ['รหัส PIN ไม่ถูกต้อง หรือบัญชีนี้ไม่มีสิทธิ์', 'Wrong PIN, or this account is not authorised'],
+  saved: ['บันทึกแล้ว', 'Saved'], cancel: ['ยกเลิก', 'Cancel'], confirm: ['ยืนยัน', 'Confirm'], del: ['ลบ', 'Delete'], close: ['ปิด', 'Close'],
+  noProj: ['ยังไม่มีโครงการ', 'No project yet'],
+  noProjHelp: ['เริ่มจากกรอกข้อมูลโครงการ วันเริ่ม–สิ้นสุดตามสัญญา งบประมาณ กิจกรรม และเป้าหมาย Output/Outcome ระบบจะคำนวณกำหนดส่งรายงานทุก 3 เดือนและส่งอีเมลเตือนให้อัตโนมัติ', 'Start by entering the project: start and end dates from the contract, budget, activities and output/outcome targets. The tracker then works out every report due date and e-mails you reminders.'],
+  firstP: ['+ เพิ่มโครงการแรก', '+ Add your first project'],
+  lv: [{ '-1': 'ปิดโครงการแล้ว', 0: 'ตามแผน', 1: 'ต้องติดตาม', 2: 'เลยกำหนด/เกินงบ' }, { '-1': 'Closed', 0: 'On track', 1: 'Needs attention', 2: 'Overdue / over budget' }],
+  closedMsg: ['ปิดโครงการเรียบร้อยแล้ว ขอบคุณที่ดำเนินโครงการแล้วเสร็จตามกำหนด', 'Project closed. Thank you for completing it on time.'],
+  allOk: ['ทุกอย่างเป็นไปตามแผน', 'Everything is on track'],
+  timeLeft: ['เหลือเวลาโครงการ', 'Time left'], days: ['วัน', 'days'], ended: ['สิ้นสุดแล้ว', 'Ended'], inW: ['อีก', 'in'], fromW: ['ตั้งแต่', 'from'],
+  elapsed: ['ผ่านไป {p}% ของระยะเวลา {m} เดือน', '{p}% of {m} months elapsed'],
+  nextTodo: ['ต้องทำถัดไป', 'Next to do'], nothing: ['ไม่มีรายการค้าง', 'Nothing pending'], by: ['ภายใน', 'by'],
+  workProg: ['ความก้าวหน้าของงาน', 'Work progress'], noActs: ['ยังไม่มีกิจกรรม', 'No activities yet'], planShould: ['ตามแผนควรได้ {p}%', 'Plan says {p}%'], behind: ['ช้ากว่าแผน', 'Behind plan'],
+  spentPct: ['เบิกจ่ายไปแล้ว', 'Budget spent'], ofBaht: ['{a} จาก {b} {u}', '{a} of {b} {u}'],
+  tlTitle: ['Timeline {m} เดือน', '{m}-month timeline'], tlQ: ['รายงานความก้าวหน้าทุก 3 เดือน', 'Progress report every 3 months'],
+  tlInst: ['กำหนดการของสถาบันวิจัยฯ', 'Institute schedule'], tlAct: ['กิจกรรมของโครงการ', 'Project activities'],
+  qSendR: ['Q{q} ส่ง {a}–{b}', 'Q{q} due {a}–{b}'], sent: ['ส่งแล้ว', 'Sent'], lateW: ['เลยกำหนด', 'Overdue'],
+  actMeta: ['เดือนที่ {a}–{b} · ทำได้ {p}%', 'Month {a}–{b} · {p}% done'], fillActs: ['กรอกกิจกรรมตามข้อเสนอโครงการ', 'Add activities from your proposal'],
+  lgInst: ['สถาบันฯ ดำเนินการ', 'Done by the Institute'], lgRes: ['นักวิจัยต้องดำเนินการ', 'Researcher must act'], lgDone: ['เสร็จแล้ว', 'Done'],
+  lgPlan: ['แผนกิจกรรม (สีเข้ม = ทำได้จริง)', 'Activity plan (dark = actual)'], lgToday: ['วันนี้', 'Today'],
+  budTitle: ['การเบิกจ่ายงบประมาณ', 'Budget and spending'], outTitle: ['เป้าหมาย Output / Outcome', 'Output / Outcome targets'],
+  inst: ['งวดที่ {n} · {p}%', 'Instalment {n} · {p}%'], got: ['ได้รับแล้ว {d}', 'Received {d}'], canClaim: ['ครบเงื่อนไข เบิกได้', 'Conditions met, can claim'], waitCond: ['รอเงื่อนไข', 'Waiting'],
+  overview: ['ภาพรวม ({u})', 'Overview ({u})'], totalBudget: ['งบประมาณทั้งหมด', 'Total budget'], received: ['ได้รับเงินแล้ว', 'Received'], actual: ['เบิกจ่ายจริง', 'Actual spending'],
+  planned: ['งบประมาณ (ตามแผน)', 'Budget (plan)'], byCat: ['งบประมาณเทียบเบิกจ่ายจริง รายหมวด', 'Budget vs actual spending by category'], overPlan: ['เกินแผน', 'Over plan'],
+  items: ['ดูรายการในหมวด ({n})', 'Show items ({n})'], noPlan: ['ยังไม่ได้กรอกแผนงบประมาณ', 'No budget plan yet'],
+  equipWarn: ['ค่าครุภัณฑ์ {p}% ของงบโครงการ (เพดานไม่เกิน 20%)', 'Equipment is {p}% of the budget (ceiling 20%)'],
+  noOut: ['ยังไม่ได้ระบุเป้าหมาย', 'No targets yet'], fillOut: ['ระบุ Output/Outcome', 'Add outputs/outcomes'],
+  oType: ['ประเภท', 'Type'], oTarget: ['เป้าหมาย', 'Target'], oDate: ['วันเป้าหมาย', 'Target date'], oStatus: ['สถานะ', 'Status'], pastTarget: ['เลยเป้า', 'Past target'],
+  pTitleNew: ['เพิ่มโครงการใหม่', 'New project'], pHelp: ['กรอกข้อมูลให้ตรงกับ<b>ข้อเสนอโครงการที่ส่งสถาบันวิจัยฯ หรือเอกสารแนบท้ายสัญญาทุน</b> ระบบจะใช้วันเริ่ม–สิ้นสุดคำนวณกำหนดส่งรายงานทุก 3 เดือน และใช้กิจกรรม งบประมาณ และ Output เป็นเป้าหมายสำหรับเตือนท่าน', 'Enter the details exactly as in <b>the proposal sent to the Institute or the annex to your grant contract</b>. The start and end dates set every 3-month report; activities, budget and outputs become the targets you are reminded about.'],
+  s1: ['1. ข้อมูลทั่วไป', '1. General'], fTitle: ['ชื่อโครงการวิจัย', 'Project title'], fLead: ['หัวหน้าโครงการ', 'Project leader'], fFac: ['คณะ/หน่วยงาน', 'Faculty / unit'],
+  fPhone: ['เบอร์โทรศัพท์ (ให้เจ้าหน้าที่ติดต่อ)', 'Phone (for Institute staff)'], fEmail: ['อีเมลรับการแจ้งเตือน', 'E-mail for reminders'], fSrc: ['แหล่งทุน', 'Funding source'],
+  fSrcO: ['ชื่อแหล่งทุน', 'Funder name'], fSys: ['ระบบรายงานของแหล่งทุน', "Funder's reporting system"], fCno: ['เลขที่สัญญา', 'Contract no.'],
+  sysNote: ['รายงานรอบ 6 เดือนและการปิดโครงการ คีย์เข้าระบบ <b>{s}</b>', '6-month report and closure are entered into <b>{s}</b>'],
+  s2: ['2. ระยะเวลาโครงการ', '2. Project period'], s2help: ['พิมพ์วันที่เป็น วว/ดด/ปปปป (พ.ศ. หรือ ค.ศ. ก็ได้) หรือกดปุ่มปฏิทิน เมื่อเลือกวันเริ่ม ระบบเติมวันสิ้นสุดให้ 12 เดือนและแก้ได้', 'Type dates as dd/mm/yyyy or use the calendar button. Picking the start date fills in a 12-month end date, which you can change.'],
+  fStart: ['วันเริ่มโครงการ', 'Start date'], fEnd: ['วันสิ้นสุดโครงการ', 'End date'], dmy: ['วว/ดด/ปปปป', 'dd/mm/yyyy'], cal: ['เปิดปฏิทิน', 'Open calendar'],
+  dur: ['ระยะเวลา <b>{m} เดือน</b> ({a} – {b})', 'Duration <b>{m} months</b> ({a} – {b})'], over12: ['เกิน 12 เดือน ตรวจสอบกับสัญญาทุน', 'Over 12 months: check the contract'],
+  dueList: ['กำหนดส่งรายงานทุก 3 เดือน: ', 'Reports every 3 months due: '], endBefore: ['วันสิ้นสุดต้องอยู่หลังวันเริ่ม', 'End date must be after the start date'],
+  s3: ['3. งบประมาณตามแผน (ตามระเบียบการเบิกจ่าย)', '3. Budget plan (by expenditure category)'],
+  s3help: ['แบ่งหมวดตามการจำแนกงบรายจ่ายของกระทรวงการคลัง (งบดำเนินงาน: ค่าจ้าง ค่าใช้สอย ค่าวัสดุ) แล้วใส่<b>รายการค่าใช้จ่ายตามงบประมาณของโครงการไว้ใต้แต่ละหมวด</b> ตามที่เสนอในโครงการ', 'Categories follow the Ministry of Finance classification (operating budget: wages, operating expenses, materials). Add <b>each budget line of your project under its category</b> as in your proposal.'],
+  noEquip: ['<b>กองทุนวิจัย และทุน FF ไม่อนุญาตให้ตั้งงบค่าครุภัณฑ์</b>', '<b>The University Research Fund and FF do not allow an equipment budget.</b>'],
+  equipOk: ['แหล่งทุนนี้ตั้งงบค่าครุภัณฑ์ (งบลงทุน) ได้ไม่เกิน 20% ของงบโครงการ ตรวจสอบกับระเบียบของแหล่งทุน', 'This funder may allow equipment (investment budget) up to 20% of the project budget; check the funder\'s rules.'],
+  equipMove: ['รายการค่าครุภัณฑ์ด้านล่างใช้กับแหล่งทุนนี้ไม่ได้ กรุณาลบหรือย้ายไปหมวดอื่น', 'The equipment items below are not allowed for this funder; delete them or move them to another category.'],
+  fCur: ['หน่วยเงิน', 'Currency'],
+  instPct: ['สัดส่วนการเบิกจ่ายแต่ละงวด (%)', 'Share of each instalment (%)'],
+  instPctHelp: ['ค่าเริ่มต้น 70/20/10 ตามกองทุนวิจัย ถ้าทุน FF หรือทุนอื่นแบ่งงวดต่างจากนี้ ให้แก้ตามสัญญาทุน รวมกันต้องได้ 100%', 'Default 70/20/10 as for the University Research Fund. If FF or another funder pays differently, enter the shares from your contract; they must add up to 100%.'],
+  pctSum: ['รวม {p}%', 'Total {p}%'], pctBad: ['สัดส่วนงวดเงินรวมกันต้องเท่ากับ 100%', 'Instalment shares must add up to 100%'],
+  phRev: ['ผู้ทรงฯ / แก้ไข', 'Review / revise'],
+  fBudget: ['งบประมาณที่ได้รับทั้งหมด ({u})', 'Total grant ({u})'], split: ['แบ่งจ่าย 3 งวด: ', 'Paid in 3 instalments: '], instN: ['งวด {n}', '#{n}'],
+  sub: ['ประเภทย่อย', 'Sub-category'], itemName: ['รายการ', 'Item'], amount: ['จำนวนเงิน ({u})', 'Amount ({u})'], addItem: ['+ เพิ่มรายการใน{c}', '+ Add item to {c}'],
+  planSum: ['รวมแผน {a} {u}', 'Plan total {a} {u}'], notEq: [' (ไม่เท่ากับงบที่ได้รับ)', ' (differs from the grant)'], catTotal: ['รวม {a} {u}', 'Total {a} {u}'],
+  s4: ['4. กิจกรรมของโครงการ', '4. Project activities'],
+  s4help: ['ใส่กิจกรรมตาม<b>แผนการดำเนินงาน (Gantt chart) ในข้อเสนอโครงการ หรือที่แนบท้ายสัญญา</b> เช่น "ทบทวนวรรณกรรม", "เก็บข้อมูลภาคสนาม" เลือกเดือนเริ่ม–สิ้นสุด และผลที่คาดว่าจะได้ ระบบใช้คำนวณว่าตามแผนควรเสร็จกี่ % ณ วันนี้ และเตือนเมื่องานช้ากว่าแผน ใช้ปุ่ม ↑ ↓ เพื่อเรียงลำดับ', 'Add activities from <b>the work plan (Gantt chart) in your proposal or contract annex</b>, e.g. "Literature review", "Field data collection". Choose the start and end month and the expected result. The tracker works out how much should be done by today and warns you when you fall behind. Use ↑ ↓ to reorder.'],
+  actN: ['กิจกรรมที่ {n}', 'Activity {n}'], actName: ['ชื่อกิจกรรม', 'Activity name'], aStart: ['เริ่ม', 'Start'], aEnd: ['สิ้นสุด', 'End'], monthN: ['เดือนที่ {n}', 'Month {n}'],
+  result: ['ผลที่คาดว่าจะได้', 'Expected result'], pick: ['— เลือก —', '— choose —'], resultO: ['ระบุผลที่คาดว่าจะได้', 'Specify the result'], addAct: ['+ เพิ่มกิจกรรม', '+ Add activity'],
+  delAct: ['ลบกิจกรรมที่ {n}: "{a}"?\nกิจกรรมถัดไปจะเลื่อนลำดับขึ้นมาแทน', 'Delete activity {n}: "{a}"?\nThe activities below will move up one number.'],
+  up: ['เลื่อนขึ้น', 'Move up'], down: ['เลื่อนลง', 'Move down'],
+  s5: ['5. เป้าหมาย Output / Outcome', '5. Output / Outcome targets'],
+  s5help: ['ระบุผลผลิตและผลลัพธ์<b>ตามที่ระบุไว้ในข้อเสนอโครงการหรือสัญญา</b> เช่น "บทความตีพิมพ์ในวารสาร TCI กลุ่ม 1 จำนวน 1 เรื่อง" พร้อมวันที่ตั้งเป้า ระบบจะเตือนก่อนถึงวันเป้าหมาย 30 และ 7 วัน', 'List the outputs and outcomes <b>promised in the proposal or contract</b>, e.g. "1 article in a TCI tier-1 journal", with a target date. You will be reminded 30 and 7 days before.'],
+  addOut: ['+ เพิ่มเป้าหมาย', '+ Add target'],
+  saveP: ['บันทึกข้อมูลโครงการ', 'Save project'], delP: ['ลบโครงการนี้', 'Delete this project'], dirty: ['มีการแก้ไขที่ยังไม่บันทึก', 'Unsaved changes'],
+  needBasic: ['กรุณากรอกชื่อโครงการ วันเริ่ม และวันสิ้นสุด', 'Please enter the title, start date and end date'], badDate: ['รูปแบบวันที่ไม่ถูกต้อง (วว/ดด/ปปปป)', 'Invalid date (dd/mm/yyyy)'],
+  actBad: ['กิจกรรม "{a}" เดือนสิ้นสุดอยู่ก่อนเดือนเริ่ม', 'Activity "{a}" ends before it starts'], pSaved: ['บันทึกข้อมูลโครงการแล้ว', 'Project saved'],
+  delPq: ['ลบโครงการ "{t}" และข้อมูลทั้งหมดของโครงการนี้? กู้คืนไม่ได้', 'Delete "{t}" and all its data? This cannot be undone.'], delPok: ['ลบโครงการ', 'Delete project'], pDeleted: ['ลบโครงการแล้ว', 'Project deleted'],
+  rHelp: ['ขั้นตอนทั้งหมดของโครงการเรียงตามวัน (ช่วงปิดโครงการ: ส่งร่าง → ผู้ทรงคุณวุฒิอ่าน → แก้ไข → ส่งฉบับสมบูรณ์ → ปิดโครงการ): <b style="color:var(--o)">สีส้ม</b> = นักวิจัยต้องทำ, <b style="color:var(--b)">สีน้ำเงิน</b> = สถาบันฯ ดำเนินการ, <b style="color:var(--g)">สีเขียว</b> = เสร็จแล้ว, <b style="color:var(--r)">สีแดง</b> = เลยกำหนด รายงานรายไตรมาสใช้เวลาประมาณ 5 นาที', 'Every step in date order (closing: draft → expert review → revise → final report → closure): <b style="color:var(--o)">orange</b> = you act, <b style="color:var(--b)">blue</b> = the Institute acts, <b style="color:var(--g)">green</b> = done, <b style="color:var(--r)">red</b> = overdue. A quarterly report takes about 5 minutes.'],
+  phStart: ['ลงนามสัญญา', 'Contract'], phClose: ['ปิดโครงการ', 'Closure'], ph6: ['รอบ 6 เดือน', '6-month'],
+  instDoes: ['สถาบันฯ ดำเนินการ', 'Institute acts'], doneOn: ['เสร็จแล้ว {d}', 'Done {d}'],
+  writeQ: ['เขียนรายงานไตรมาสที่ {q}', 'Write quarter {q} report'], viewQ: ['ดู/แก้ไขรายงาน', 'View / edit report'], workPeriod: ['ผลการดำเนินงาน {a} – {b}', 'Work period {a} – {b}'],
+  undo: ['ยกเลิกเครื่องหมายเสร็จ', 'Undo done'], markDone: ['ทำเครื่องหมายว่าเสร็จแล้ว', 'Mark as done'], doneDate: ['วันที่ดำเนินการ', 'Date done'], today: ['วันนี้', 'Today'],
+  qActs: ['ความก้าวหน้าของแต่ละกิจกรรม', 'Progress of each activity'], pct: ['ทำได้ (%)', 'Done (%)'], qSum: ['สรุปผลการดำเนินงานในไตรมาสนี้', 'Summary of work this quarter'],
+  qProb: ['ปัญหา/อุปสรรค และสิ่งที่ต้องการให้สถาบันฯ ช่วยเหลือ', 'Problems, and help needed from the Institute'], qNext: ['แผนงานไตรมาสถัดไป', 'Plan for next quarter'],
+  qSave: ['บันทึกการแก้ไข', 'Save changes'], qSend: ['ส่งรายงานไตรมาสที่ {q}', 'Submit quarter {q} report'], q2note: ['ไตรมาสที่ 2 ตรงกับรอบ 6 เดือน: ส่งเล่มรายงานตามแบบฟอร์มของสถาบันฯ และคีย์เข้าระบบ {s} ด้วย', 'Quarter 2 is the 6-month report: also send the report on the Institute form and enter it into {s}.'],
+  needSum: ['กรุณาสรุปผลการดำเนินงานในไตรมาสนี้', 'Please summarise the work this quarter'], qSent: ['ส่งรายงานไตรมาสที่ {q} แล้ว', 'Quarter {q} report submitted'], undone: ['ยกเลิกแล้ว', 'Undone'], noActsInP: ['ยังไม่มีกิจกรรมในข้อมูลโครงการ', 'No activities in the project details'],
+  recvTitle: ['บันทึกการรับเงินแต่ละงวด', 'Record each instalment received'], recvDate: ['วันที่ได้รับเงิน', 'Date received'], recvAmt: ['จำนวนเงินที่ได้รับ ({u})', 'Amount received ({u})'], saveInst: ['บันทึกงวดที่ {n}', 'Save instalment {n}'], instSaved: ['บันทึกงวดที่ {n} แล้ว', 'Instalment {n} saved'],
+  expTitle: ['บันทึกการเบิกจ่ายจริง', 'Record actual spending'], expHelp: ['บันทึกตามหลักฐานการจ่าย เลือกรายการให้ตรงกับแผนงบประมาณ ระบบจะเทียบกับแผนรายหมวดและรายรายการให้อัตโนมัติ', 'Record each payment from its receipt and pick the matching budget line; it is compared with the plan automatically.'],
+  payDate: ['วันที่จ่าย', 'Date paid'], budLine: ['รายการตามแผนงบประมาณ', 'Budget line'], detail: ['รายละเอียด', 'Details'], detailPh: ['เช่น ค่าเดินทางลงพื้นที่ครั้งที่ 1', 'e.g. field trip 1 travel'],
+  addExp: ['+ บันทึกรายจ่าย', '+ Add payment'], needExp: ['กรุณาเลือกรายการ กรอกรายละเอียดและจำนวนเงิน', 'Please choose a budget line and enter details and amount'], expSaved: ['บันทึกรายจ่ายแล้ว', 'Payment saved'],
+  delExp: ['ลบรายการจ่ายนี้?', 'Delete this payment?'], expDeleted: ['ลบรายการแล้ว', 'Payment deleted'], noExp: ['ยังไม่มีรายการเบิกจ่าย', 'No payments yet'], fillPlanFirst: ['กรอกแผนงบประมาณในหน้า "ข้อมูลโครงการ" ก่อน', 'Fill in the budget plan on "Project details" first'],
+  date: ['วันที่', 'Date'], cat: ['หมวด', 'Category'],
+  instOnly: ['หน้าสำหรับสถาบันวิจัยและพัฒนา', 'Research and Development Institute'], instNo: ['เฉพาะเจ้าหน้าที่ฝ่ายวิจัยและผู้บริหารที่ได้รับสิทธิ์เท่านั้น บัญชี {e} ยังไม่ได้รับสิทธิ์', 'Only authorised research staff and executives. The account {e} is not authorised.'],
+  pinTitle: ['เข้าหน้าสถาบันวิจัย', 'Institute sign-in'], pinHelp: ['กรอกรหัส PIN ของสถาบันฯ ระบบตรวจรหัสที่เซิร์ฟเวอร์ ร่วมกับอีเมลที่ได้รับสิทธิ์', 'Enter the Institute PIN. It is checked on the server together with your authorised e-mail.'],
+  pinWhat: ['เมื่อเข้าแล้วจะเห็น', 'Inside you will see'], pinList: [['จำนวนโครงการแยกตามไฟสถานะ: เลยกำหนด/เกินงบ · ต้องติดตาม · ตามแผน · ปิดแล้ว', 'รายชื่อ "ต้องโทรติดตามวันนี้" พร้อมเบอร์โทร (กดโทรจากมือถือได้)', 'ตารางทุกโครงการ: รายงานถัดไป % งานแผน/จริง % เบิกจ่าย กรองตามคณะ แหล่งทุน สถานะ', 'รายละเอียดรายโครงการ รายงานล่าสุด Output และบันทึกการโทรติดตาม'],
+    ['Project counts by status: overdue/over budget · needs attention · on track · closed', '"Call today" list with phone numbers (tap to call on a phone)', 'All projects: next report, plan/actual %, spending %, filter by faculty, funder, status', 'Project detail: latest report, outputs and the follow-up call log']],
+  demoPin: ['หน้าทดลอง: ใช้ PIN 123456', 'Demo: use PIN 123456'], pin: ['รหัส PIN', 'PIN'], enter: ['เข้าดูข้อมูล', 'Open'],
+  instTitle: ['สถานะโครงการที่ได้รับทุน', 'Funded project status'], asOf: ['ข้อมูล ณ {d}', 'As of {d}'], reload: ['โหลดใหม่', 'Reload'], leave: ['ออกจากหน้านี้', 'Leave'], reloaded: ['โหลดข้อมูลล่าสุดแล้ว', 'Reloaded'],
+  allP: ['โครงการทั้งหมด', 'All projects'], closedN: ['ปิดแล้ว {n} โครงการ', '{n} closed'], callToday: ['ต้องโทรติดตามวันนี้ ({n})', 'Call today ({n})'], noCall: ['ไม่มีโครงการที่ต้องโทรติดตามวันนี้', 'No calls needed today'],
+  tel: ['โทร', 'Tel'], openDetail: ['ดูรายละเอียด / บันทึกการติดตาม', 'Details / log a call'], allProj: ['ทุกโครงการ', 'All projects'], search: ['ค้นหา', 'Search'], searchPh: ['ชื่อโครงการ หรือ หัวหน้าโครงการ', 'Title or leader'],
+  fac: ['คณะ', 'Faculty'], src: ['แหล่งทุน', 'Funder'], st: ['สถานะ', 'Status'], all: ['ทั้งหมด', 'All'],
+  cols: [['สถานะ', 'โครงการ', 'คณะ / แหล่งทุน', 'ครบกำหนดถัดไป', 'งาน แผน/จริง', 'เบิกจ่าย', 'ติดต่อ', ''], ['Status', 'Project', 'Faculty / funder', 'Next due', 'Plan/actual', 'Spent', 'Contact', '']],
+  ends: ['สิ้นสุด {d}', 'ends {d}'], inDays: ['อีก {n} วัน', 'in {n} days'], view: ['ดู', 'View'], none: ['ไม่พบโครงการตามเงื่อนไข', 'No matching projects'],
+  ddBudget: ['งบ {a} {u} · ใช้ไป {b} {u} · สัญญา {c}', 'Budget {a} {u} · spent {b} {u} · contract {c}'], noIssue: ['ไม่มีประเด็นค้าง', 'No open issues'],
+  resSched: ['กำหนดการของนักวิจัย', "Researcher's schedule"], item: ['รายการ', 'Item'], due: ['กำหนด', 'Due'],
+  lastRep: ['รายงานล่าสุด (ไตรมาสที่ {q}, {d})', 'Latest report (quarter {q}, {d})'], problems: ['ปัญหา:', 'Problems:'],
+  fuTitle: ['บันทึกการติดตาม', 'Follow-up log'], fuPh: ['เช่น โทรแล้ว นักวิจัยแจ้งจะส่งรายงานภายในวันที่ 20', 'e.g. Called; the researcher will submit by the 20th'], fuSave: ['บันทึกการติดตาม', 'Save note'], fuNeed: ['กรุณาพิมพ์บันทึก', 'Please type a note'], fuSaved: ['บันทึกการติดตามแล้ว', 'Note saved'], fuNone: ['ยังไม่มีบันทึก', 'No notes yet']
+};
+const $ = s => document.querySelector(s);
+const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S = { me: null, auth: {}, projects: [], cur: null, draft: null, tab: 'home', admin: null, pin: '', today: '', grace: 15,
+  f: { q: '', fac: '', src: '', lv: '' }, openQ: null, lang: 'th' };
+try { S.auth = JSON.parse(localStorage.getItem('rt-auth') || '{}'); S.lang = localStorage.getItem('rt-lang') || 'th'; } catch (e) {}
+const li = () => S.lang === 'en' ? 1 : 0;
+const U = () => RT.unit(S.tab === 'project' ? (S.draft || {}) : (cur() || {}), S.lang);
+const t = (k, v) => { const x = TX[k]; if (!x) return k; const s = x[li()]; return typeof s === 'string' && (v || s.indexOf('{u}') >= 0) ? RT.fill(s, Object.assign({ u: U() }, v)) : s; };
+const L = o => RT.L(o, S.lang);
+const D = (s, long) => RT.date(s, S.lang, long);
+const TABS = ['home', 'project', 'reports', 'money', 'institute'];
+const icon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+
+function call(action, payload) {
+  return new Promise((res, rej) => {
+    google.script.run
+      .withSuccessHandler(r => r && r.ok ? res(r.data) : rej(new Error(r ? r.error : 'error')))
+      .withFailureHandler(e => rej(e))
+      .api(Object.assign({ action, auth: Object.assign({}, S.auth, { pin: S.pin }) }, payload || {}));
+  });
+}
+let tt;
+function toast(msg, bad) { const x = $('#toast'); x.textContent = msg; x.className = bad ? 'bad' : ''; x.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => x.style.display = 'none', 3500); }
+function fail(e) {
+  const m = String(e && e.message || e);
+  if (m === 'AUTH') { S.auth = {}; try { localStorage.removeItem('rt-auth'); } catch (x) {} return login(); }
+  if (m === 'PIN') { S.pin = ''; S.admin = null; toast(t('badPin'), 1); return render(); }
+  toast(m, 1);
+}
+function modal(html) { $('#modal-body').innerHTML = html; $('#modal').classList.add('on'); const f = $('#modal-body button, #modal-body input'); if (f) f.focus(); }
+function closeModal() { $('#modal').classList.remove('on'); }
+function ask(msg, okText) {
+  return new Promise(res => {
+    modal('<h3 style="white-space:pre-line;line-height:1.4">' + h(msg) + '</h3><div class="actions" style="margin-top:16px"><button class="warn" id="ask-ok">' + h(okText || t('confirm')) + '</button><button id="ask-no">' + t('cancel') + '</button></div>');
+    $('#ask-ok').onclick = () => { closeModal(); res(true); };
+    $('#ask-no').onclick = () => { closeModal(); res(false); };
+  });
+}
+const cur = () => S.projects.find(p => p.id === S.cur) || null;
+const clone = o => JSON.parse(JSON.stringify(o));
+const uid = () => Math.random().toString(36).slice(2, 9);
+const lvChip = l => '<span class="chip ' + ({ '-1': '', 0: 'g', 1: 'y', 2: 'r' })[l] + '"><span class="dot l' + l + '"></span> ' + t('lv')[l] + '</span>';
+// countdown badge, coloured by urgency
+function cd(left, done, doneAt, inst) {
+  if (inst) return `<span class="cd inst">${t('instDoes')}</span>`;
+  if (done) return `<span class="cd done">${t('doneOn', { d: D(doneAt) })}</span>`;
+  if (left < 0) return `<span class="cd late">${t('lateW')} <b>${-left}</b> ${t('days')}</span>`;
+  const c = left <= 14 ? 'c1' : left <= 30 ? 'c2' : left <= 60 ? 'c3' : 'c4';
+  return `<span class="cd ${c}">${t('inW')} <b>${left}</b> ${t('days')}</span>`;
+}
+function blank() {
+  return RT.normalize({ title: '', lead: '', faculty: '', phone: '', email: S.me.email, source: 'fund', sourceOther: '', reportSystem: '', contractNo: '', start: '', end: '', budget: '',
+    budgetPlan: { items: [] }, activities: [], outputs: [], reports: {}, done: {}, installments: [{}, {}, {}], expenses: [] });
+}
+
+/* ---------- inputs: dd/mm/yyyy dates and amounts with commas ---------- */
+function dateField(id, iso, attrs) {
+  return `<div class="dt"><input id="${id}" class="dtin" type="text" inputmode="numeric" autocomplete="off" placeholder="${t('dmy')}" value="${h(RT.dmy(iso, S.lang))}" ${attrs || ''}>
+    <button type="button" data-cal="${id}" aria-label="${t('cal')}">${icon}</button><input type="date" class="dtp" tabindex="-1" aria-hidden="true" data-for="${id}"></div>`;
+}
+const numStr = v => { if (v === '' || v == null) return ''; const n = String(v).replace(/[^\d.]/g, ''); if (!n) return ''; const [a, b] = n.split('.'); return (+a || 0).toLocaleString('en-US') + (b !== undefined ? '.' + b.slice(0, 2) : ''); };
+function numField(id, v, attrs) { return `<input id="${id}" class="num" type="text" inputmode="decimal" autocomplete="off" value="${h(numStr(v))}" ${attrs || ''}>`; }
+function val(el) {
+  if (el.classList.contains('dtin')) return RT.parseDmy(el.value);
+  if (el.classList.contains('num')) { const n = el.value.replace(/,/g, ''); return n === '' ? '' : +n; }
+  return el.value;
+}
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.classList.contains('num')) { // add commas, keep the caret after the same digit
+    const pos = el.selectionStart, before = el.value.slice(0, pos).replace(/[^\d.]/g, '').length;
+    el.value = numStr(el.value);
+    let i = 0, n = 0; while (i < el.value.length && n < before) { if (/[\d.]/.test(el.value[i])) n++; i++; }
+    try { el.setSelectionRange(i, i); } catch (x) {}
+  } else if (el.classList.contains('dtin') && e.inputType && e.inputType.indexOf('insert') === 0) {
+    const d = el.value.replace(/\D/g, '').slice(0, 8);
+    el.value = d.length > 4 ? d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4) : d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d;
+  }
+}, true);
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.classList.contains('dtin')) el.setAttribute('aria-invalid', el.value && !RT.parseDmy(el.value) ? 'true' : 'false');
+  if (el.classList.contains('dtp')) {
+    const tx = document.getElementById(el.dataset.for);
+    if (tx && el.value) { tx.value = RT.dmy(el.value, S.lang); tx.setAttribute('aria-invalid', 'false'); tx.dispatchEvent(new Event('change', { bubbles: true })); }
+  }
+}, true);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-cal]'); if (!b) return;
+  const tx = document.getElementById(b.dataset.cal), pk = b.parentNode.querySelector('.dtp');
+  pk.value = RT.parseDmy(tx.value) || S.today;
+  try { pk.showPicker(); } catch (x) { tx.focus(); }
+});
+
+/* ---------- boot & login ---------- */
+async function boot() {
+  applyLang();
+  try { S.me = await call('whoami'); } catch (e) { $('#main').innerHTML = '<p class="al r">' + t('connErr') + h(e.message || e) + '</p>'; return; }
+  S.today = S.me.today; S.grace = S.me.grace;
+  if (!S.me.email) return login();
+  await loadMine();
+}
+async function loadMine() {
+  try { S.projects = (await call('listMine')).map(RT.normalize); } catch (e) { return fail(e); }
+  if (!cur()) S.cur = S.projects.length ? S.projects[0].id : null;
+  $('#nav').hidden = false; $('#btn-new').hidden = false;
+  route();
+}
+function logout() { S.auth = {}; try { localStorage.removeItem('rt-auth'); } catch (e) {} location.reload(); }
+function login() {
+  $('#nav').hidden = true; $('#band').hidden = true; $('#pick').hidden = true; $('#btn-new').hidden = true;
+  $('#main').innerHTML = `<div class="login card"><h2>${t('login')}</h2><p class="muted small">${t('loginHelp')}</p>
+    <div class="grid" style="margin-top:12px">
+      <div><label for="lg-email">${t('email')}</label><input id="lg-email" type="email" autocomplete="email" value="${h(S.auth.email || '')}"></div>
+      <button id="lg-send">${t('sendKey')}</button>
+      <div><label for="lg-key">${t('key')}</label><input id="lg-key" autocomplete="one-time-code" style="text-transform:uppercase"></div>
+      <button class="pri" id="lg-go">${t('login')}</button></div></div>`;
+  $('#lg-send').onclick = async () => { const email = $('#lg-email').value.trim(); try { await call('requestKey', { email }); toast(t('keySent', { e: email })); } catch (e) { fail(e); } };
+  $('#lg-go').onclick = async () => {
+    S.auth = { email: $('#lg-email').value.trim(), key: $('#lg-key').value.trim().toUpperCase() };
+    try {
+      const me = await call('whoami');
+      if (!me.email) return toast(t('badLogin'), 1);
+      S.me = me; S.today = me.today; S.grace = me.grace;
+      try { localStorage.setItem('rt-auth', JSON.stringify(S.auth)); } catch (e) {}
+      loadMine();
+    } catch (e) { fail(e); }
+  };
+}
+function applyLang() {
+  document.documentElement.lang = S.lang;
+  $('#app-name').textContent = t('app'); document.title = t('app');
+  $('#btn-lang').textContent = t('lang'); $('#btn-new').textContent = t('newP');
+  $('#navw').innerHTML = TABS.map((k, i) => `<a href="#${k}" data-t="${k}">${t('tabs')[i]}</a>`).join('');
+  const w = $('#who'); w.textContent = S.me ? S.me.email : '';
+  if (S.me && S.me.mode === 'key') { const b = document.createElement('button'); b.className = 'link'; b.style.color = '#fff'; b.textContent = t('logout'); b.onclick = logout; w.append(' · ', b); }
+}
+$('#btn-lang').onclick = () => {
+  S.lang = S.lang === 'en' ? 'th' : 'en';
+  try { localStorage.setItem('rt-lang', S.lang); } catch (e) {}
+  applyLang();
+  if (S.me && S.me.email) render(); else if (S.me) login();
+};
+
+/* ---------- routing ---------- */
+function route() {
+  const x = (location.hash || '#home').slice(1);
+  S.tab = TABS.includes(x) ? x : 'home';
+  if (S.tab === 'project') S.draft = cur() ? clone(cur()) : (S.draft && !S.draft.id ? S.draft : blank());
+  render();
+}
+window.addEventListener('hashchange', route);
+function go(x) { if (location.hash === '#' + x) route(); else location.hash = x; }
+function header() {
+  applyLang();
+  const sel = $('#pick');
+  sel.hidden = !S.projects.length;
+  sel.innerHTML = S.projects.map(p => `<option value="${h(p.id)}" ${p.id === S.cur ? 'selected' : ''}>${h(p.title)}</option>`).join('');
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.t === S.tab));
+  document.body.dataset.page = S.tab;
+  const i = TABS.indexOf(S.tab);
+  $('#band').hidden = false; $('#band-t').textContent = t('tabs')[i]; $('#band-s').textContent = t('bandS')[i];
+}
+$('#pick').onchange = e => { S.cur = e.target.value; route(); };
+$('#btn-new').onclick = () => { S.cur = null; S.draft = blank(); go('project'); };
+
+function render() {
+  if (!cur() && S.projects.length && S.tab !== 'project') S.cur = S.projects[0].id;
+  header();
+  const m = $('#main'), p = cur();
+  m.oninput = m.onchange = m.onclick = null;
+  if (S.tab === 'institute') return institute();
+  if (S.tab === 'project') return projectForm();
+  if (!p) {
+    m.innerHTML = `<div class="empty"><h2>${t('noProj')}</h2><p class="muted">${t('noProjHelp')}</p><button class="pri" id="first">${t('firstP')}</button></div>`;
+    $('#first').onclick = () => { S.draft = blank(); go('project'); };
+    return;
+  }
+  if (S.tab === 'reports') return reports(p);
+  if (S.tab === 'money') return money(p);
+  home(p);
+}
+async function save(p, msg) {
+  try {
+    const saved = RT.normalize(await call('save', { project: p }));
+    const i = S.projects.findIndex(x => x.id === saved.id);
+    if (i >= 0) S.projects[i] = saved; else S.projects.push(saved);
+    S.cur = saved.id; toast(msg || t('saved'));
+    return saved;
+  } catch (e) { fail(e); return null; }
+}
+
+/* ---------- HOME: 12-month timeline + budget dashboard ---------- */
+function home(p) {
+  const st = RT.status(p, S.today, S.grace, S.lang);
+  const t0 = p.start, t1 = RT.at(p, ['E', 3, 0]), span = Math.max(1, RT.diff(t0, t1));
+  const pos = d => Math.max(0, Math.min(100, RT.diff(t0, d) / span * 100));
+  const wid = (a, b) => Math.max(1.2, pos(RT.addDays(b, 1)) - pos(a));
+  const nowX = S.today >= t0 && S.today <= t1 ? `<span class="now" style="left:${pos(S.today)}%"></span>` : '';
+  const track = inner => `<div class="tr">${inner}${nowX}</div>`;
+  const ms = []; for (let i = 0; RT.addMonths(t0, i) <= t1; i++) ms.push(RT.addMonths(t0, i));
+  const mhead = ms.map((d, i) => `<span style="width:${pos(ms[i + 1] || RT.addDays(t1, 1)) - pos(d)}%">${h(RT.monthName(d, S.lang))}</span>`).join('');
+  const dl = RT.deadlines(p, S.grace, S.lang);
+  const late = d => !d.done && d.who !== 'inst' && RT.diff(S.today, d.to) < 0;
+  const msRows = dl.filter(d => d.kind === 'milestone').map(d => {
+    const cls = d.who === 'inst' ? 'inst' : d.done ? 'done' : late(d) ? 'late' : 'res';
+    return `<div class="row"><div class="lab">${d.done ? '✓ ' : ''}${h(d.label)}<br><span class="muted small">${D(d.from)}${d.from !== d.to ? ' – ' + D(d.to) : ''}</span></div>
+      ${track(`<span class="b ${cls}" style="left:${pos(d.from)}%;width:${wid(d.from, d.to)}%"></span>`)}</div>`;
+  }).join('');
+  const qs = dl.filter(d => d.kind === 'quarter');
+  const qRow = qs.map(d => { const lt = late(d), cls = lt ? 'late' : 'q' + Math.min(4, d.q) + (d.done ? '' : ' qwait');
+    return `<span class="b ${cls}" style="left:${pos(d.periodFrom)}%;width:${wid(d.periodFrom, d.periodEnd) - .4}%">Q${d.q}${d.done ? ' ✓' : lt ? ' !' : ''}</span>`; }).join('');
+  const qNote = qs.map(d => t('qSendR', { q: d.q, a: D(d.from), b: D(d.to) }) + ' ' + (d.done ? `<span class="chip g">${t('sent')}</span>` : late(d) ? `<span class="chip r">${t('lateW')}</span>` : '')).join('<br>');
+  const acts = p.activities.map(a => {
+    const s = RT.addMonths(p.start, (+a.startMonth || 1) - 1), e = RT.addDays(RT.addMonths(p.start, +a.endMonth || 1), -1);
+    return `<div class="row"><div class="lab">${h(a.name)}<br><span class="muted small">${t('actMeta', { a: a.startMonth, b: a.endMonth, p: +a.progress || 0 })}</span></div>
+      ${track(`<span class="b plan" style="left:${pos(s)}%;width:${wid(s, e)}%"><i style="width:${Math.min(100, +a.progress || 0)}%"></i></span>`)}</div>`;
+  }).join('') || `<div class="row"><div class="lab muted">${t('noActs')}</div><div><button class="link" onclick="location.hash='project'">${t('fillActs')}</button></div></div>`;
+  const elapsed = Math.max(0, Math.min(100, (st.totalDays - Math.max(0, st.daysLeft)) / st.totalDays * 100));
+  const b = st.budget;
+  const alerts = st.closed ? `<div class="al ok">${t('closedMsg')}</div>` : st.issues.length ? st.issues.map(i => `<div class="al ${i.lv === 2 ? 'r' : ''}">${h(i.t)}</div>`).join('') : `<div class="al ok">${t('allOk')}</div>`;
+  $('#main').innerHTML = `
+  <div class="actions" style="justify-content:space-between;margin-bottom:12px">
+    <div><h2 style="margin:0">${h(p.title)}</h2><div class="muted small">${h(p.lead)} · ${h(RT.sourceName(p, S.lang))} · ${D(p.start, 1)} – ${D(p.end, 1)}</div></div>${lvChip(st.level)}</div>
+  <div class="alerts">${alerts}</div>
+  <div class="grid kpis">
+    <div class="card hero"><div class="muted small">${t('timeLeft')}</div>
+      <div class="big">${st.daysLeft >= 0 ? st.daysLeft + ' ' + t('days') : t('ended')}</div>
+      <div class="bar" style="margin:10px 0 6px"><i style="width:${elapsed}%"></i></div>
+      <div class="muted small">${t('elapsed', { p: Math.round(elapsed), m: RT.months(p) })}</div></div>
+    <div class="card"><div class="muted small">${t('nextTodo')}</div>
+      ${st.next ? `<div style="font-weight:600;margin:4px 0 8px">${h(st.next.label)}</div>${cd(st.next.left)}<div class="muted small" style="margin-top:6px">${t('by')} ${D(st.next.to, 1)}</div>` : `<div style="font-weight:600">${t('nothing')}</div>`}</div>
+    <div class="card"><div class="muted small">${t('workProg')}</div>
+      ${st.plan === null ? `<div style="font-weight:600;margin-top:4px">${t('noActs')}</div>` : `<div class="big" style="font-size:40px">${st.actual}%</div>
+      <div class="bar" style="margin:8px 0 4px"><i style="width:${st.actual}%"></i><span style="position:absolute;top:0;bottom:0;left:${st.plan}%;width:3px;background:var(--ink)"></span></div>
+      <div class="muted small">${t('planShould', { p: st.plan })} ${st.actual < st.plan - 10 ? `<span class="chip y">${t('behind')}</span>` : ''}</div>`}</div>
+    <div class="card"><div class="muted small">${t('spentPct')}</div>
+      <div class="big" style="font-size:40px;color:var(--act)">${b.total ? Math.round(b.spent / b.total * 100) : 0}%</div>
+      <div class="muted small">${t('ofBaht', { a: RT.money(b.spent), b: RT.money(b.total) })}</div></div>
+  </div>
+  <section><h2>${t('tlTitle', { m: RT.months(p) })}</h2>
+  <div class="tl">
+    <div class="row mh"><div></div><div class="tr months">${mhead}</div></div>
+    <div class="row mh2"><div class="tr months">${mhead}</div></div>
+    <div class="grp" style="border:0;margin:0">${t('tlQ')}</div>
+    <div class="row"><div class="lab small">${qNote}</div>${track(qRow)}</div>
+    <div class="grp">${t('tlInst')}</div>${msRows}
+    <div class="grp">${t('tlAct')}</div>${acts}
+    <div class="legend"><span><b style="background:var(--b)"></b>${t('lgInst')}</span><span><b style="background:var(--o)"></b>${t('lgRes')}</span><span><b style="background:var(--g)"></b>${t('lgDone')}</span>
+      <span><b style="background:var(--r)"></b>${t('lateW')}</span><span><b style="background:#9cc7a6"></b>${t('lgPlan')}</span><span><b style="background:var(--r);width:3px"></b>${t('lgToday')}</span></div>
+  </div></section>
+  <section><h2>${t('budTitle')}</h2>${budgetBlock(p)}</section>
+  <section><h2>${t('outTitle')}</h2>${outputsBlock(p)}</section>`;
+}
+
+function budgetBlock(p) {
+  const b = RT.budget(p), inst = p.installments;
+  const cards = RT.installments(p).map(x => {
+    const r = inst[x.n - 1] || {}, amt = b.total * x.pct / 100;
+    const s = r.receivedAt ? `<span class="chip g">${t('got', { d: D(r.receivedAt) })}</span>` : p.done[x.after] ? `<span class="chip b">${t('canClaim')}</span>` : `<span class="chip">${t('waitCond')}</span>`;
+    return `<div class="card"><div class="muted small">${t('inst', { n: x.n, p: x.pct })}</div><div class="big" style="font-size:30px">${RT.money(r.receivedAt && r.amount ? r.amount : amt)}</div><div class="small" style="margin:4px 0 8px">${h(L(x))}</div>${s}</div>`;
+  }).join('');
+  const top = Math.max(b.total, b.spent, 1);
+  const line = (cls, v, max, over) => `<div class="ln"><div class="hb ${cls}"><i class="${over ? 'over' : ''}" style="width:${Math.min(100, v / max * 100)}%"></i></div><span>${RT.money(v)}</span></div>`;
+  const cmax = Math.max(1, ...b.cats.map(c => Math.max(c.plan, c.used)));
+  const cats = b.cats.filter(c => c.plan || c.used).map(c => `<div class="cmp"><div><b>${h(c.cat.no + '. ' + L(c.cat))}</b> ${c.over ? `<span class="chip r">${t('overPlan')}</span>` : ''}<div class="small muted">${h(L(RT.GROUPS[c.cat.group]))}</div></div>
+    <div class="two">${line('p', c.plan, cmax)}${line('a', c.used, cmax, c.over)}
+    ${c.items.length ? `<details><summary>${t('items', { n: c.items.length })}</summary>${c.items.map(i => `<div class="small" style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px dashed var(--line)"><span>${h(i.name || L(c.cat.subs[i.sub]))}</span><span style="white-space:nowrap${i.over ? ';color:var(--r);font-weight:600' : ''}">${RT.money(i.used)} / ${RT.money(i.plan)}</span></div>`).join('')}</details>` : ''}</div></div>`).join('');
+  return `<div class="grid inst3">${cards}</div>
+  <div class="card" style="margin-top:12px"><h3>${t('overview')}</h3>
+    <div class="two" style="gap:6px">
+      <div class="small">${t('totalBudget')}</div>${line('p', b.total, top)}
+      <div class="small">${t('received')}</div>${line('r', b.received, top)}
+      <div class="small">${t('actual')}</div>${line('a', b.spent, top, b.spent > b.total)}</div>
+    ${b.equipPct > RT.EQUIP_MAX_PCT && b.equipAllowed ? `<div class="al" style="margin-top:10px">${t('equipWarn', { p: Math.round(b.equipPct) })}</div>` : ''}
+    <h3 style="margin-top:18px">${t('byCat')}</h3>
+    <div class="legend" style="margin:0 0 6px"><span><b style="background:var(--plan)"></b>${t('planned')}</span><span><b style="background:var(--act)"></b>${t('actual')}</span><span><b style="background:var(--r)"></b>${t('overPlan')}</span></div>
+    ${cats || `<p class="muted">${t('noPlan')}</p>`}</div>`;
+}
+function outputsBlock(p) {
+  const o = p.outputs;
+  if (!o.length) return `<p class="muted">${t('noOut')} <button class="link" onclick="location.hash='project'">${t('fillOut')}</button></p>`;
+  return `<div class="scroll"><table class="stack"><thead><tr><th>${t('oType')}</th><th>${t('oTarget')}</th><th>${t('oDate')}</th><th>${t('oStatus')}</th></tr></thead><tbody>${o.map(x => {
+    const lt = x.dueDate && x.status !== 'done' && RT.diff(S.today, x.dueDate) < 0;
+    return `<tr><td>${h(L(RT.byKey(RT.OUTPUT_TYPES, x.type)))}</td><td>${h(x.target)}</td><td>${x.dueDate ? D(x.dueDate) : '-'}${lt ? ` <span class="chip r">${t('pastTarget')}</span>` : ''}</td><td><span class="chip ${x.status === 'done' ? 'g' : x.status === 'todo' ? '' : 'b'}">${h(L(RT.byKey(RT.OUTPUT_STATUS, x.status || 'todo')))}</span></td></tr>`;
+  }).join('')}</tbody></table></div>`;
+}
+
+/* ---------- PROJECT FORM ---------- */
+function projectForm() {
+  const d = S.draft || (S.draft = blank());
+  const n = d.start && d.end && d.end >= d.start ? RT.months(d) : 12;
+  const mOpts = v => Array.from({ length: n }, (_, i) => `<option value="${i + 1}" ${+v === i + 1 ? 'selected' : ''}>${t('monthN', { n: i + 1 })}${d.start ? ' (' + RT.monthName(RT.addMonths(d.start, i), S.lang) + ')' : ''}</option>`).join('');
+  const opts = (list, v) => list.map(x => `<option value="${x.key}" ${x.key === v ? 'selected' : ''}>${h(L(x))}</option>`).join('');
+  const total = +d.budget || 0, inst = RT.installments(d), pctSum = d.instPct.reduce((s, x) => s + (+x || 0), 0), planSum = d.budgetPlan.items.reduce((s, r) => s + (+r.amount || 0), 0);
+  const catBox = c => {
+    const its = d.budgetPlan.items.map((r, i) => ({ r, i })).filter(x => x.r.cat === c.key);
+    const sum = its.reduce((s, x) => s + (+x.r.amount || 0), 0);
+    const bad = c.key === 'equip' && !RT.equipAllowed(d);
+    return `<div class="catbox" style="border-left-color:${bad ? 'var(--r)' : c.group === 'inv' ? 'var(--o)' : 'var(--b)'}">${bad ? `<div class="al r" style="margin-bottom:8px">${t('equipMove')}</div>` : ''}<div class="head"><span>${h(c.no + '. ' + L(c))} <span class="muted small">· ${h(L(RT.GROUPS[c.group]))}</span></span><span class="small">${t('catTotal', { a: RT.money(sum) })}</span></div>
+      ${its.map(({ r, i }) => `<div class="bi">
+        <div><label for="bi-s${i}">${t('sub')}</label><select id="bi-s${i}" data-l="items" data-i="${i}" data-k="sub">${c.subs.map((s, j) => `<option value="${j}" ${+r.sub === j ? 'selected' : ''}>${h(L(s))}</option>`).join('')}</select></div>
+        <div><label for="bi-n${i}">${t('itemName')}</label><input id="bi-n${i}" data-l="items" data-i="${i}" data-k="name" value="${h(r.name)}"></div>
+        <div><label for="bi-a${i}">${t('amount')}</label>${numField('bi-a' + i, r.amount, `data-l="items" data-i="${i}" data-k="amount"`)}</div>
+        <div><button class="sq" data-del="items" data-i="${i}" aria-label="${t('del')}">✕</button></div></div>`).join('')}
+      ${bad ? '' : `<button data-additem="${c.key}" style="margin-top:8px">${t('addItem', { c: L(c) })}</button>`}</div>`;
+  };
+  $('#main').innerHTML = `
+  ${d.id ? '' : `<h2>${t('pTitleNew')}</h2>`}
+  <div class="help">${t('pHelp')}</div>
+  <section><h3>${t('s1')}</h3><div class="form">
+    <div class="full"><label for="f-title">${t('fTitle')}</label><input id="f-title" data-f="title" value="${h(d.title)}"></div>
+    <div><label for="f-lead">${t('fLead')}</label><input id="f-lead" data-f="lead" value="${h(d.lead)}"></div>
+    <div><label for="f-fac">${t('fFac')}</label><input id="f-fac" data-f="faculty" value="${h(d.faculty)}"></div>
+    <div><label for="f-phone">${t('fPhone')}</label><input id="f-phone" type="tel" data-f="phone" value="${h(d.phone)}"></div>
+    <div><label for="f-email">${t('fEmail')}</label><input id="f-email" type="email" data-f="email" value="${h(d.email)}"></div>
+    <div><label for="f-src">${t('fSrc')}</label><select id="f-src" data-f="source">${opts(RT.SOURCES, d.source)}</select>
+      <div class="small" style="margin-top:4px">${t('sysNote', { s: h(RT.sys(d, S.lang)) })}</div></div>
+    ${d.source === 'other' ? `<div><label for="f-srco">${t('fSrcO')}</label><input id="f-srco" data-f="sourceOther" value="${h(d.sourceOther)}"></div>
+      <div><label for="f-sys">${t('fSys')}</label><input id="f-sys" data-f="reportSystem" value="${h(d.reportSystem)}"></div>` : ''}
+    <div><label for="f-cno">${t('fCno')}</label><input id="f-cno" data-f="contractNo" value="${h(d.contractNo)}"></div>
+  </div></section>
+  <section><h3>${t('s2')}</h3><p class="muted small">${t('s2help')}</p>
+  <div class="form">
+    <div><label for="f-start">${t('fStart')}</label>${dateField('f-start', d.start, 'data-f="start"')}</div>
+    <div><label for="f-end">${t('fEnd')}</label>${dateField('f-end', d.end, 'data-f="end"')}</div>
+    <div class="full small" id="dur">${durText(d)}</div></div></section>
+  <section><h3>${t('s3')}</h3><div class="help">${t('s3help')}</div>
+  <div class="form" style="margin-top:12px"><div><label for="f-budget">${t('fBudget')}</label>${numField('f-budget', d.budget, 'data-f="budget"')}</div>
+    <div><label for="f-cur">${t('fCur')}</label><select id="f-cur" data-f="currency">${RT.CURRENCIES.map(x => `<option value="${x.key}" ${x.key === d.currency ? 'selected' : ''}>${x.key} (${x.sym}) ${h(L(x))}</option>`).join('')}</select></div>
+    <div class="full"><label>${t('instPct')}</label><div class="small muted" style="margin-bottom:6px">${t('instPctHelp')}</div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))">${inst.map((x, i) => `<div><label for="ip${i}" class="small">${t('instN', { n: x.n })} · ${h(L(x))}</label><input id="ip${i}" data-ip="${i}" type="number" min="0" max="100" inputmode="decimal" value="${h(d.instPct[i])}"></div>`).join('')}</div>
+      <div class="small" id="ip-sum" style="margin-top:6px">${instSum(d, total)}</div></div></div>
+  <div class="small" style="margin-top:10px">${RT.equipAllowed(d) ? t('equipOk') : t('noEquip')}</div>
+  ${RT.CATS.filter(c => c.key !== 'equip' || RT.equipAllowed(d) || d.budgetPlan.items.some(r => r.cat === 'equip')).map(catBox).join('')}
+  <p class="small"><span class="${total && Math.abs(planSum - total) > 0.5 ? 'chip y' : 'muted'}">${t('planSum', { a: RT.money(planSum) })}${total && Math.abs(planSum - total) > 0.5 ? t('notEq') : ''}</span></p></section>
+  <section><h3>${t('s4')}</h3><div class="help">${t('s4help')}</div>
+  <div class="rows" style="margin-top:12px">${d.activities.map((a, i) => `<div class="item">
+    <div class="head"><span>${t('actN', { n: i + 1 })}</span><span class="actions" style="gap:6px">
+      <button class="sq" data-mv="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="${t('up')}">↑</button>
+      <button class="sq" data-mv="${i}" data-dir="1" ${i === d.activities.length - 1 ? 'disabled' : ''} aria-label="${t('down')}">↓</button>
+      <button class="sq" data-delact="${i}" aria-label="${t('del')}">✕</button></span></div>
+    <div class="wide"><label for="ac-n${i}">${t('actName')}</label><input id="ac-n${i}" data-l="activities" data-i="${i}" data-k="name" value="${h(a.name)}"></div>
+    <div><label for="ac-s${i}">${t('aStart')}</label><select id="ac-s${i}" data-l="activities" data-i="${i}" data-k="startMonth">${mOpts(a.startMonth)}</select></div>
+    <div><label for="ac-e${i}">${t('aEnd')}</label><select id="ac-e${i}" data-l="activities" data-i="${i}" data-k="endMonth">${mOpts(a.endMonth)}</select></div>
+    <div><label for="ac-r${i}">${t('result')}</label><select id="ac-r${i}" data-l="activities" data-i="${i}" data-k="result" data-rerender="1"><option value="">${t('pick')}</option>${opts(RT.RESULTS, a.result)}</select></div>
+    ${a.result === 'other' ? `<div class="wide"><label for="ac-o${i}">${t('resultO')}</label><input id="ac-o${i}" data-l="activities" data-i="${i}" data-k="resultOther" value="${h(a.resultOther)}"></div>` : ''}
+  </div>`).join('') || `<p class="muted">${t('noActs')}</p>`}</div>
+  <div class="actions" style="margin-top:10px"><button data-add="activities">${t('addAct')}</button></div></section>
+  <section><h3>${t('s5')}</h3><div class="help">${t('s5help')}</div>
+  <div class="rows" style="margin-top:12px">${d.outputs.map((o, i) => `<div class="item">
+    <div><label for="op-t${i}">${t('oType')}</label><select id="op-t${i}" data-l="outputs" data-i="${i}" data-k="type">${opts(RT.OUTPUT_TYPES, o.type)}</select></div>
+    <div class="wide"><label for="op-g${i}">${t('oTarget')}</label><input id="op-g${i}" data-l="outputs" data-i="${i}" data-k="target" value="${h(o.target)}"></div>
+    <div><label for="op-d${i}">${t('oDate')}</label>${dateField('op-d' + i, o.dueDate, `data-l="outputs" data-i="${i}" data-k="dueDate"`)}</div>
+    <div><label for="op-s${i}">${t('oStatus')}</label><select id="op-s${i}" data-l="outputs" data-i="${i}" data-k="status">${opts(RT.OUTPUT_STATUS, o.status)}</select></div>
+    <div><button data-del="outputs" data-i="${i}">${t('del')}</button></div></div>`).join('') || `<p class="muted">${t('noOut')}</p>`}</div>
+  <div class="actions" style="margin-top:10px"><button data-add="outputs">${t('addOut')}</button></div></section>
+  <div class="savebar"><div class="actions"><button class="pri" id="f-save">${t('saveP')}</button>
+    ${d.id ? `<button id="f-del" class="link" style="color:var(--r)">${t('delP')}</button>` : ''}<span class="small muted" id="f-dirty"></span></div></div>`;
+
+  const m = $('#main');
+  const again = () => { const y = scrollY; projectForm(); scrollTo(0, y); };
+  const upd = e => {
+    const el = e.target;
+    if (el.classList.contains('dtp') || (el.classList.contains('dtin') && e.type === 'input')) return;
+    if (el.dataset.ip != null) { d.instPct[+el.dataset.ip] = el.value === '' ? '' : +el.value; $('#ip-sum').innerHTML = instSum(d, +d.budget || 0); }
+    else if (el.dataset.f) {
+      const k = el.dataset.f; d[k] = val(el);
+      if (k === 'start' && d.start && (!d.end || d.end < d.start || d._autoEnd)) { d.end = RT.defaultEnd(d.start); d._autoEnd = true; }
+      if (k === 'end') d._autoEnd = false;
+      if (['start', 'end', 'source', 'currency'].includes(k) || (k === 'budget' && e.type === 'change')) again();
+      else $('#dur').innerHTML = durText(d);
+    } else if (el.dataset.l) {
+      const list = el.dataset.l === 'items' ? d.budgetPlan.items : d[el.dataset.l];
+      list[+el.dataset.i][el.dataset.k] = el.dataset.k === 'sub' ? +el.value : val(el);
+      if (el.dataset.rerender || (el.dataset.k === 'amount' && e.type === 'change')) again();
+    }
+    const fd = $('#f-dirty'); if (fd) fd.textContent = t('dirty');
+  };
+  m.oninput = upd; m.onchange = upd;
+  m.onclick = async e => {
+    const b = e.target.closest('button'); if (!b || b.dataset.cal) return;
+    if (b.dataset.add) {
+      const k = b.dataset.add;
+      d[k].push(k === 'activities' ? { id: uid(), name: '', startMonth: 1, endMonth: 3, result: '', resultOther: '', progress: 0 }
+        : { id: uid(), type: 'article', target: '', dueDate: '', status: 'todo' });
+      again(); const f = document.getElementById((k === 'activities' ? 'ac-n' : 'op-g') + (d[k].length - 1)); if (f) f.focus();
+    } else if (b.dataset.additem) {
+      d.budgetPlan.items.push({ id: uid(), cat: b.dataset.additem, sub: 0, name: '', amount: '' });
+      again(); const f = document.getElementById('bi-n' + (d.budgetPlan.items.length - 1)); if (f) f.focus();
+    } else if (b.dataset.del) { (b.dataset.del === 'items' ? d.budgetPlan.items : d[b.dataset.del]).splice(+b.dataset.i, 1); again(); }
+    else if (b.dataset.mv) {
+      const i = +b.dataset.mv, j = i + +b.dataset.dir, a = d.activities;
+      [a[i], a[j]] = [a[j], a[i]]; again();
+      const f = m.querySelector(`[data-mv="${j}"][data-dir="${b.dataset.dir}"]:not([disabled])`) || m.querySelector(`[data-mv="${j}"]:not([disabled])`); if (f) f.focus();
+    } else if (b.dataset.delact) {
+      const i = +b.dataset.delact;
+      if (await ask(t('delAct', { n: i + 1, a: d.activities[i].name || '-' }), t('del'))) { d.activities.splice(i, 1); again(); }
+    } else if (b.id === 'f-save') {
+      if (m.querySelector('.dtin[aria-invalid=true]')) return toast(t('badDate'), 1);
+      if (!String(d.title).trim() || !d.start || !d.end) return toast(t('needBasic'), 1);
+      if (d.end < d.start) return toast(t('endBefore'), 1);
+      if (Math.abs(d.instPct.reduce((s, x) => s + (+x || 0), 0) - 100) > 0.01) return toast(t('pctBad'), 1);
+      const bad = d.activities.find(a => +a.endMonth < +a.startMonth);
+      if (bad) return toast(t('actBad', { a: bad.name || '-' }), 1);
+      const p = clone(d); delete p._autoEnd;
+      p.activities = p.activities.filter(a => String(a.name).trim());
+      p.outputs = p.outputs.filter(o => String(o.target || '').trim());
+      p.budgetPlan.items = p.budgetPlan.items.filter(r => String(r.name || '').trim() || +r.amount);
+      b.disabled = true;
+      const s = await save(p, t('pSaved'));
+      b.disabled = false;
+      if (s) { S.draft = clone(s); go('home'); }
+    } else if (b.id === 'f-del') {
+      if (!await ask(t('delPq', { t: d.title }), t('delPok'))) return;
+      try { await call('remove', { id: d.id }); S.projects = S.projects.filter(p => p.id !== d.id); S.cur = S.projects.length ? S.projects[0].id : null; toast(t('pDeleted')); go('home'); } catch (x) { fail(x); }
+    }
+  };
+}
+function instSum(d, total) {
+  const inst = RT.installments(d), s = d.instPct.reduce((a, x) => a + (+x || 0), 0), ok = Math.abs(s - 100) < 0.01;
+  return `<span class="chip ${ok ? 'g' : 'r'}">${t('pctSum', { p: Math.round(s * 100) / 100 })}</span> · ${inst.map(x => t('instN', { n: x.n }) + ' ' + RT.money(total * (+x.pct || 0) / 100)).join(' · ')} ${U()}`;
+}
+function durText(d) {
+  if (!d.start || !d.end) return '';
+  if (d.end < d.start) return `<span class="chip r">${t('endBefore')}</span>`;
+  const n = RT.months(d), q = RT.quarters(d, S.grace);
+  return `${t('dur', { m: n, a: D(d.start, 1), b: D(d.end, 1) })} ${n > 12 ? `<span class="chip y">${t('over12')}</span>` : ''}<br>
+    <span class="muted">${t('dueList')}${q.map(x => 'Q' + x.q + ' ' + t('by') + ' ' + D(x.due)).join(' · ')}</span>`;
+}
+
+/* ---------- REPORTS: flowchart with dates ---------- */
+function reports(p) {
+  const dl = RT.deadlines(p, S.grace, S.lang), sysName = RT.sys(p, S.lang);
+  const isLate = d => d.who !== 'inst' && !d.done && RT.diff(S.today, d.to) < 0;
+  const qs = dl.filter(d => d.kind === 'quarter'), close = dl.find(d => d.key === 'close'), contract = dl.find(d => d.key === 'contract'), fin = dl.find(d => d.key === 'final');
+  const nextKey = (dl.find(d => d.who !== 'inst' && !d.done && RT.diff(S.today, d.to) >= 0) || {}).key;
+  const phCls = d => d.done ? 'done' : isLate(d) ? 'late' : d.key === nextKey ? 'now' : 'wait';
+  const phases = [{ d: contract, b: t('phStart') }].concat(qs.map(d => ({ d, b: 'Q' + d.q + (d.q === 2 ? ' · ' + t('ph6') : '') })), [{ d: fin, b: t('phRev') }, { d: close, b: t('phClose') }])
+    .map(x => `<div class="ph ${phCls(x.d)}" role="listitem"><b>${x.b}</b><span>${D(x.d.to)}</span></div>`).join('');
+  const todayRow = `<div class="today"><b>${t('today')}<br>${D(S.today)}</b><div class="rail"><i></i></div><hr></div>`;
+  let shown = false, n = 0;
+  const rows = dl.map(d => {
+    let pre = '';
+    if (!shown && d.to >= S.today) { shown = true; pre = todayRow; }
+    const left = RT.diff(S.today, d.to), cls = d.who === 'inst' ? 'inst' : d.done ? 'done' : isLate(d) ? 'late' : 'res';
+    n++;
+    let act = '';
+    if (d.kind === 'quarter') {
+      act = `<div class="actions"><button class="${d.done ? '' : 'pri'}" data-q="${d.q}">${d.done ? t('viewQ') : t('writeQ', { q: d.q })}</button>
+        <span class="small muted">${t('workPeriod', { a: D(d.periodFrom), b: D(d.periodEnd) })}</span></div>${S.openQ === d.q ? qForm(p, d, sysName) : ''}`;
+    } else if (d.who === 'res') {
+      act = d.done ? `<div><button class="link" data-undo="${d.key}">${t('undo')}</button></div>`
+        : `<div class="actions"><div style="width:min(100%,230px)">${dateField('dn-' + d.key, S.today, `aria-label="${t('doneDate')}"`)}</div><button class="pri" data-done="${d.key}">${t('markDone')}</button></div>`;
+    }
+    return pre + `<div class="fl"><div class="dt0">${D(d.to)}${d.from !== d.to ? `<span>${t('fromW')} ${D(d.from)}</span>` : ''}</div>
+      <div class="rail"><span class="node ${cls}">${d.done ? '✓' : n}</span></div>
+      <div class="box ${cls}"><div class="top"><b>${h(d.label)}</b>${cd(left, d.done, d.doneAt, d.who === 'inst')}</div>${act}</div></div>`;
+  }).join('') + (shown ? '' : todayRow);
+  $('#main').innerHTML = `<p style="margin-top:0">${t('rHelp')}</p>
+    <div class="phases" role="list">${phases}</div><div class="flow">${rows}</div>`;
+  const m = $('#main');
+  m.oninput = e => { if (e.target.matches('input[type=range][data-a]')) $('#qa-' + e.target.dataset.a).value = e.target.value; };
+  m.onclick = async e => {
+    const b = e.target.closest('button'); if (!b || b.dataset.cal) return;
+    const P = clone(p);
+    if (b.dataset.q) { S.openQ = S.openQ === +b.dataset.q ? null : +b.dataset.q; reports(p); const f = $('#qf'); if (f) f.scrollIntoView({ block: 'nearest' }); }
+    else if (b.dataset.done) {
+      const v = RT.parseDmy($('#dn-' + b.dataset.done).value); if (!v) return toast(t('badDate'), 1);
+      P.done[b.dataset.done] = v; if (await save(P)) reports(cur());
+    } else if (b.dataset.undo) { delete P.done[b.dataset.undo]; if (await save(P, t('undone'))) reports(cur()); }
+    else if (b.id === 'qf-send') {
+      const q = S.openQ, acts = {};
+      P.activities.forEach(a => { const v = $('#qa-' + a.id); if (v) { acts[a.id] = Math.max(0, Math.min(100, +v.value || 0)); a.progress = acts[a.id]; } });
+      const sum = $('#qf-sum').value.trim();
+      if (!sum) return toast(t('needSum'), 1);
+      P.reports[q] = { submittedAt: (P.reports[q] && P.reports[q].submittedAt) || S.today, updatedAt: S.today, summary: sum, problems: $('#qf-prob').value.trim(), next: $('#qf-next').value.trim(), acts };
+      b.disabled = true;
+      if (await save(P, t('qSent', { q }))) { S.openQ = null; reports(cur()); } else b.disabled = false;
+    }
+  };
+}
+function qForm(p, d, sysName) {
+  const r = p.reports[d.q] || {};
+  const acts = p.activities.map(a => {
+    const v = r.acts && r.acts[a.id] != null ? r.acts[a.id] : (+a.progress || 0);
+    return `<div class="item"><div class="wide"><label for="qa-${a.id}">${h(a.name)}</label>
+      <input type="range" min="0" max="100" step="5" value="${v}" data-a="${a.id}" aria-label="${h(a.name)}"></div>
+      <div><label for="qa-${a.id}">${t('pct')}</label><input id="qa-${a.id}" type="number" min="0" max="100" inputmode="numeric" value="${v}"></div></div>`;
+  }).join('') || `<p class="muted small">${t('noActsInP')}</p>`;
+  return `<div id="qf" class="grid" style="margin-top:8px;border-top:1px solid var(--line);padding-top:12px">
+    <b>${t('qActs')}</b><div class="rows">${acts}</div>
+    <div><label for="qf-sum">${t('qSum')}</label><textarea id="qf-sum">${h(r.summary)}</textarea></div>
+    <div><label for="qf-prob">${t('qProb')}</label><textarea id="qf-prob">${h(r.problems)}</textarea></div>
+    <div><label for="qf-next">${t('qNext')}</label><textarea id="qf-next">${h(r.next)}</textarea></div>
+    <div class="actions"><button class="pri" id="qf-send">${r.submittedAt ? t('qSave') : t('qSend', { q: d.q })}</button>
+    ${d.q === 2 ? `<span class="small muted">${t('q2note', { s: h(sysName) })}</span>` : ''}</div></div>`;
+}
+
+/* ---------- MONEY ---------- */
+function money(p) {
+  const b = RT.budget(p), inst = p.installments, items = p.budgetPlan.items;
+  const exp = p.expenses.slice().sort((a, c) => a.date < c.date ? 1 : -1);
+  const itemLabel = r => { const c = RT.byKey(RT.CATS, r.cat); return r.name || L(c.subs[r.sub] || ''); };
+  const itemSel = RT.CATS.map(c => { const its = items.filter(r => r.cat === c.key); return its.length ? `<optgroup label="${h(c.no + '. ' + L(c))}">${its.map(r => `<option value="${h(r.id)}">${h(itemLabel(r))}</option>`).join('')}</optgroup>` : ''; }).join('');
+  $('#main').innerHTML = `${budgetBlock(p)}
+  <section><h3>${t('recvTitle')}</h3><div class="grid inst3">${RT.installments(p).map(x => {
+    const r = inst[x.n - 1] || {};
+    return `<div class="card"><b>${t('inst', { n: x.n, p: x.pct })}</b><div class="small muted" style="margin-bottom:8px">${h(L(x))}</div>
+      <label for="in-d${x.n}">${t('recvDate')}</label>${dateField('in-d' + x.n, r.receivedAt)}
+      <label for="in-a${x.n}" style="margin-top:8px">${t('recvAmt')}</label>${numField('in-a' + x.n, r.amount, `placeholder="${RT.money(b.total * x.pct / 100)}"`)}
+      <button style="margin-top:10px;width:100%" data-inst="${x.n}">${t('saveInst', { n: x.n })}</button></div>`;
+  }).join('')}</div></section>
+  <section><h3>${t('expTitle')}</h3><p class="muted small">${t('expHelp')}</p>
+  ${items.length ? `<div class="item"><div><label for="ex-d">${t('payDate')}</label>${dateField('ex-d', S.today)}</div>
+    <div class="wide"><label for="ex-c">${t('budLine')}</label><select id="ex-c">${itemSel}</select></div>
+    <div class="wide"><label for="ex-i">${t('detail')}</label><input id="ex-i" placeholder="${t('detailPh')}"></div>
+    <div><label for="ex-a">${t('amount')}</label>${numField('ex-a', '')}</div>
+    <div><button class="pri" id="ex-add">${t('addExp')}</button></div></div>` : `<p class="al">${t('fillPlanFirst')}</p>`}
+  ${exp.length ? `<div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>${t('date')}</th><th>${t('cat')}</th><th>${t('detail')}</th><th>${t('amount')}</th><th></th></tr></thead><tbody>
+    ${exp.map(x => { const r = items.find(i => i.id === x.itemId), c = RT.byKey(RT.CATS, x.cat);
+      return `<tr><td>${D(x.date)}</td><td>${h(c ? L(c) : '')}${r ? '<br><span class="small muted">' + h(itemLabel(r)) + '</span>' : ''}</td><td>${h(x.item)}</td><td>${RT.money(x.amount)}</td><td><button class="link" data-rm="${h(x.id)}">${t('del')}</button></td></tr>`; }).join('')}
+    </tbody></table></div>` : `<p class="muted">${t('noExp')}</p>`}</section>`;
+  const m = $('#main');
+  m.onclick = async e => {
+    const bt = e.target.closest('button'); if (!bt || bt.dataset.cal) return;
+    const P = clone(p);
+    if (bt.dataset.inst) {
+      const k = +bt.dataset.inst, dEl = $('#in-d' + k);
+      if (dEl.value && !RT.parseDmy(dEl.value)) return toast(t('badDate'), 1);
+      P.installments[k - 1] = { receivedAt: RT.parseDmy(dEl.value), amount: val($('#in-a' + k)) };
+      if (await save(P, t('instSaved', { n: k }))) money(cur());
+    } else if (bt.id === 'ex-add') {
+      const a = +val($('#ex-a')), item = $('#ex-i').value.trim(), itemId = $('#ex-c').value, dt = RT.parseDmy($('#ex-d').value);
+      const r = P.budgetPlan.items.find(i => i.id === itemId);
+      if (!dt) return toast(t('badDate'), 1);
+      if (!a || a < 0 || !item || !r) return toast(t('needExp'), 1);
+      P.expenses.push({ id: uid(), date: dt, cat: r.cat, itemId, item, amount: a });
+      if (await save(P, t('expSaved'))) money(cur());
+    } else if (bt.dataset.rm) {
+      if (!await ask(t('delExp'), t('del'))) return;
+      P.expenses = P.expenses.filter(x => x.id !== bt.dataset.rm);
+      if (await save(P, t('expDeleted'))) money(cur());
+    }
+  };
+}
+
+/* ---------- INSTITUTE (restricted) ---------- */
+function institute() {
+  const m = $('#main');
+  if (!S.me.isAdmin) { m.innerHTML = `<div class="empty"><h2>${t('instOnly')}</h2><p class="muted">${t('instNo', { e: h(S.me.email) })}</p></div>`; return; }
+  if (!S.admin) {
+    m.innerHTML = `<div class="login card"><h2>${t('pinTitle')}</h2><p class="muted small">${t('pinHelp')}</p>
+      ${S.me.demo ? `<p><span class="chip y">${t('demoPin')}</span></p>` : ''}
+      <label for="pin">${t('pin')}</label><input id="pin" type="password" inputmode="numeric" autocomplete="off"><button class="pri" id="pin-go" style="margin-top:12px;width:100%">${t('enter')}</button>
+      <div class="help" style="margin-top:16px"><b>${t('pinWhat')}</b><ul class="feat">${t('pinList').map(x => `<li>${x}</li>`).join('')}</ul></div></div>`;
+    const go_ = async () => { S.pin = $('#pin').value.trim(); try { S.admin = await call('admin'); S.admin.projects = S.admin.projects.map(RT.normalize); institute(); } catch (e) { fail(e); } };
+    $('#pin-go').onclick = go_; $('#pin').onkeydown = e => { if (e.key === 'Enter') go_(); };
+    $('#pin').focus();
+    return;
+  }
+  const all = S.admin.projects.map(p => ({ p, st: RT.status(p, S.today, S.grace, S.lang) }));
+  const facs = [...new Set(all.map(x => x.p.faculty).filter(Boolean))].sort();
+  const srcs = [...new Set(all.map(x => RT.sourceName(x.p, S.lang)))].sort();
+  const F = S.f, q = F.q.toLowerCase();
+  const list = all.filter(x => (!q || (x.p.title + ' ' + x.p.lead).toLowerCase().includes(q)) && (!F.fac || x.p.faculty === F.fac) && (!F.src || RT.sourceName(x.p, S.lang) === F.src) && (F.lv === '' || String(x.st.level) === F.lv))
+    .sort((a, b) => b.st.level - a.st.level || (a.st.next ? a.st.next.left : 999) - (b.st.next ? b.st.next.left : 999));
+  const cnt = l => all.filter(x => x.st.level === l).length;
+  const callL = all.filter(x => x.st.level === 2 || (x.st.next && x.st.next.left <= 7));
+  const opt = (arr, v) => `<option value="">${t('all')}</option>` + arr.map(x => `<option ${x === v ? 'selected' : ''}>${h(x)}</option>`).join('');
+  const tel = p => p.phone ? `<a href="tel:${h(p.phone)}">${h(p.phone)}</a>` : '-';
+  m.innerHTML = `<div class="actions" style="justify-content:space-between"><h2 style="margin:0">${t('instTitle')}</h2>
+    <div class="actions"><span class="small muted">${t('asOf', { d: D(S.today, 1) })}</span><button id="ad-ref">${t('reload')}</button><button id="ad-out">${t('leave')}</button></div></div>
+  <div class="grid kpis" style="margin-top:14px">
+    <div class="card hero"><div class="muted small">${t('allP')}</div><div class="big">${all.length}</div><div class="muted small">${t('closedN', { n: cnt(-1) })}</div></div>
+    <div class="card" style="border-top:6px solid var(--r)"><div class="muted small">${t('lv')[2]}</div><div class="big" style="color:var(--r)">${cnt(2)}</div></div>
+    <div class="card" style="border-top:6px solid #e0a800"><div class="muted small">${t('lv')[1]}</div><div class="big" style="color:#b88a00">${cnt(1)}</div></div>
+    <div class="card" style="border-top:6px solid #2e9b4c"><div class="muted small">${t('lv')[0]}</div><div class="big" style="color:#2e9b4c">${cnt(0)}</div></div></div>
+  <section><h3>${t('callToday', { n: callL.length })}</h3>
+  ${callL.length ? `<div class="dl">${callL.map(x => `<div class="dli" style="border-left:6px solid ${x.st.level === 2 ? 'var(--r)' : '#e0a800'}"><div class="top"><b>${h(x.p.title)}</b>${lvChip(x.st.level)}</div>
+    <div class="small">${h(x.p.lead)} · ${h(x.p.faculty)} · ${t('tel')} ${tel(x.p)} · ${h(x.p.email || x.p.ownerEmail)}</div>
+    <div class="small">${(x.st.issues.length ? x.st.issues : [{ t: x.st.next ? t('inDays', { n: x.st.next.left }) + ': ' + x.st.next.label : '' }]).map(i => h(i.t)).join('<br>')}</div>
+    <div><button data-open="${h(x.p.id)}">${t('openDetail')}</button></div></div>`).join('')}</div>` : `<p class="muted">${t('noCall')}</p>`}</section>
+  <section><h3>${t('allProj')}</h3>
+  <div class="filters">
+    <div><label for="ft-q">${t('search')}</label><input id="ft-q" value="${h(F.q)}" placeholder="${t('searchPh')}"></div>
+    <div><label for="ft-fac">${t('fac')}</label><select id="ft-fac">${opt(facs, F.fac)}</select></div>
+    <div><label for="ft-src">${t('src')}</label><select id="ft-src">${opt(srcs, F.src)}</select></div>
+    <div><label for="ft-lv">${t('st')}</label><select id="ft-lv"><option value="">${t('all')}</option>${[2, 1, 0, -1].map(l => `<option value="${l}" ${F.lv === String(l) ? 'selected' : ''}>${t('lv')[l]}</option>`).join('')}</select></div></div>
+  <div class="scroll"><table class="stack"><thead><tr>${t('cols').map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>
+  ${list.map(x => { const st = x.st, b = st.budget; return `<tr><td>${lvChip(st.level)}</td>
+    <td><b>${h(x.p.title)}</b><br><span class="small muted">${h(x.p.lead)} · ${t('ends', { d: D(x.p.end) })}</span></td>
+    <td class="small">${h(x.p.faculty)}<br>${h(RT.sourceName(x.p, S.lang))}</td>
+    <td class="small">${st.next ? h(st.next.label) + '<br>' + cd(st.next.left) : '-'}</td>
+    <td>${st.plan === null ? '-' : st.plan + '% / ' + st.actual + '%'}</td>
+    <td>${b.total ? Math.round(b.spent / b.total * 100) + '%' : '-'}</td>
+    <td class="small">${tel(x.p)}</td><td><button data-open="${h(x.p.id)}">${t('view')}</button></td></tr>`; }).join('') || `<tr><td colspan="8" class="muted">${t('none')}</td></tr>`}
+  </tbody></table></div></section>`;
+  const setF = (k, v) => { S.f[k] = v; institute(); const el = $('#ft-' + k); if (el) { el.focus(); if (k === 'q') el.setSelectionRange(v.length, v.length); } };
+  $('#ft-q').oninput = e => setF('q', e.target.value);
+  $('#ft-fac').onchange = e => setF('fac', e.target.value);
+  $('#ft-src').onchange = e => setF('src', e.target.value);
+  $('#ft-lv').onchange = e => setF('lv', e.target.value);
+  $('#ad-ref').onclick = async () => { try { S.admin = await call('admin'); S.admin.projects = S.admin.projects.map(RT.normalize); institute(); toast(t('reloaded')); } catch (e) { fail(e); } };
+  $('#ad-out').onclick = () => { S.admin = null; S.pin = ''; institute(); };
+  m.onclick = e => { const b = e.target.closest('[data-open]'); if (b) detail(b.dataset.open); };
+}
+function detail(id) {
+  const p = S.admin.projects.find(x => x.id === id); if (!p) return;
+  const st = RT.status(p, S.today, S.grace, S.lang), dl = RT.deadlines(p, S.grace, S.lang).filter(d => d.who !== 'inst');
+  const fu = S.admin.followUps.filter(f => f.projectId === id).slice().reverse();
+  const lastQ = Object.keys(p.reports).filter(k => p.reports[k].submittedAt).sort().pop(), r = lastQ && p.reports[lastQ];
+  modal(`<div class="actions" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><h3 style="margin:0">${h(p.title)}</h3><button id="md-x">${t('close')}</button></div>
+    <p class="small">${h(p.lead)} · ${h(p.faculty)} · ${t('tel')} ${p.phone ? `<a href="tel:${h(p.phone)}">${h(p.phone)}</a>` : '-'} · ${h(p.email || p.ownerEmail)}<br>
+    ${D(p.start, 1)} – ${D(p.end, 1)} · ${h(RT.sourceName(p, S.lang))} · ${t('ddBudget', { a: RT.money(st.budget.total), b: RT.money(st.budget.spent), c: h(p.contractNo || '-'), u: RT.unit(p, S.lang) })}</p>
+    <div class="alerts">${st.issues.map(i => `<div class="al ${i.lv === 2 ? 'r' : ''}">${h(i.t)}</div>`).join('') || `<div class="al ok">${t('noIssue')}</div>`}</div>
+    <h3>${t('resSched')}</h3>
+    <table class="stack"><thead><tr><th>${t('item')}</th><th>${t('due')}</th><th>${t('st')}</th></tr></thead><tbody>${dl.map(d => `<tr><td class="small">${h(d.label)}</td><td class="small">${D(d.to)}</td><td>${cd(RT.diff(S.today, d.to), d.done, d.doneAt)}</td></tr>`).join('')}</tbody></table>
+    ${r ? `<h3 style="margin-top:16px">${t('lastRep', { q: lastQ, d: D(r.submittedAt) })}</h3><p class="small">${h(r.summary)}</p>${r.problems ? `<p class="small"><b>${t('problems')}</b> ${h(r.problems)}</p>` : ''}` : ''}
+    <h3 style="margin-top:16px">${t('outTitle')}</h3>${outputsBlock(p)}
+    <h3 style="margin-top:16px">${t('fuTitle')}</h3>
+    <div class="grid"><textarea id="fu-note" placeholder="${t('fuPh')}"></textarea><button class="pri" id="fu-add">${t('fuSave')}</button></div>
+    <div class="dl" style="margin-top:10px">${fu.map(f => `<div class="dli small"><b>${h(f.at)}</b> · ${h(f.staff)}<div>${h(f.note)}</div></div>`).join('') || `<p class="muted small">${t('fuNone')}</p>`}</div>`);
+  $('#md-x').onclick = closeModal;
+  $('#fu-add').onclick = async () => {
+    const note = $('#fu-note').value.trim(); if (!note) return toast(t('fuNeed'), 1);
+    try { const f = await call('followUp', { projectId: id, note }); S.admin.followUps.push(f); toast(t('fuSaved')); detail(id); } catch (e) { fail(e); }
+  };
+}
+$('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+boot();
+}
+</script>
+</body>
+</html>
